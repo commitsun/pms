@@ -22,3 +22,6 @@ from . import pos_order
 from . import pms_service_line
 from . import pos_config
 from . import pos_payment
+from . import pms_reservation
+from . import pms_service
+from . import product_pricelist
