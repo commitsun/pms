@@ -1,7 +1,7 @@
 # Copyright 2021 Dario Lodeiros
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import UserError
 
 
@@ -67,12 +67,12 @@ class BaseModel(models.AbstractModel):
         inconsistencies = self._check_inconsistencies(regular_fields)
 
         if inconsistencies:
-            lines = [_("Incompatible properties on records:")]
-            property_msg = _(
+            lines = [self.env._("Incompatible properties on records:")]
+            property_msg = self.env._(
                 """- Record is properties %(pms_properties)r and %(field)r
                 (%(fname)s: %(values)s) belongs to another properties."""
             )
-            record_msg = _(
+            record_msg = self.env._(
                 """- %(record)r belongs to properties %(pms_properties)r and
                 %(field)r (%(fname)s: %(values)s) belongs to another properties."""
             )
@@ -135,7 +135,7 @@ class BaseModel(models.AbstractModel):
                         or record.company_id.id != property_companies[0]
                     ):
                         raise UserError(
-                            _(
+                            self.env._(
                                 "You cannot establish a company other than "
                                 "the one with the established properties"
                             )

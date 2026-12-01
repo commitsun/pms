@@ -93,8 +93,7 @@ Authors
 Contributors
 ------------
 
-- \`Commit [Sun]
-  <`https://www.commitsun.com\\>\\\` <https://www.commitsun.com\>\`>`__:
+- `Commit [Sun] <https://www.commitsun.com>`__:
 
   - Dario Lodeiros
   - Eric Antones
