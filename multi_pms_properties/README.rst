@@ -21,18 +21,19 @@ multi_pms_properties
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fpms-lightgray.png?logo=github
-    :target: https://github.com/OCA/pms/tree/16.0/multi_pms_properties
+    :target: https://github.com/OCA/pms/tree/19.0/multi_pms_properties
     :alt: OCA/pms
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/pms-16-0/pms-16-0-multi_pms_properties
+    :target: https://translation.odoo-community.org/projects/pms-19-0/pms-19-0-multi_pms_properties
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/pms&target_branch=16.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/pms&target_branch=19.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-Technical addon to support multiproperty in property management system (PMS).
+Technical addon to support multiproperty in property management system
+(PMS).
 
 **Table of contents**
 
@@ -42,31 +43,34 @@ Technical addon to support multiproperty in property management system (PMS).
 Installation
 ============
 
-To install this module, you only need to add it to your addons, and load it as
-a server-wide module.
+To install this module, you only need to add it to your addons, and load
+it as a server-wide module.
 
-This can be done with the ``server_wide_modules`` parameter in ``/etc/odoo.conf``
-or with the ``--load`` command-line parameter
+This can be done with the ``server_wide_modules`` parameter in
+``/etc/odoo.conf`` or with the ``--load`` command-line parameter
 
 ``server_wide_modules = "multi_pms_properties"``
 
 Usage
 =====
 
-* Use the standard multicompany guidelines applied to pms.property:
+- Use the standard multicompany guidelines applied to pms.property:
 
   ``_check_pms_properties_auto like model attribute to autocheck  on create/write``
   ``check_pms_properties like field attribute to check relational record properties consistence``
   ``This module not implement propety dependent fields``
 
-* ``check_pms_properties`` injects a domain referring to the property field of the
-  model, so any view showing such a field must keep ``pms_property_id(s)``
-  available for every group combination. Restricting it with ``groups`` makes Odoo
-  refuse to validate the view. To hide it from some users, add a companion node
-  instead, the same way core does with ``company_id`` and ``check_company``::
+- ``check_pms_properties`` injects a domain referring to the property
+  field of the model, so any view showing such a field must keep
+  ``pms_property_id(s)`` available for every group combination.
+  Restricting it with ``groups`` makes Odoo refuse to validate the view.
+  To hide it from some users, add a companion node instead, the same way
+  core does with ``company_id`` and ``check_company``:
 
-    <field name="pms_property_ids" groups="pms.group_pms_user" />
-    <field name="pms_property_ids" groups="!pms.group_pms_user" invisible="1" />
+  ::
+
+     <field name="pms_property_ids" groups="pms.group_pms_user" />
+     <field name="pms_property_ids" groups="!pms.group_pms_user" invisible="1" />
 
 Bug Tracker
 ===========
@@ -74,7 +78,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/pms/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/pms/issues/new?body=module:%20multi_pms_properties%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/pms/issues/new?body=module:%20multi_pms_properties%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -82,21 +86,22 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
 * Commit [Sun]
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* `Commit [Sun] <https://www.commitsun.com>`:
+- \`Commit [Sun]
+  <`https://www.commitsun.com\\>\\\` <https://www.commitsun.com\>\`>`__:
 
-  * Dario Lodeiros
-  * Eric Antones
-  * Sara Lago
+  - Dario Lodeiros
+  - Eric Antones
+  - Sara Lago
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
 This module is maintained by the OCA.
 
@@ -108,6 +113,6 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/pms <https://github.com/OCA/pms/tree/16.0/multi_pms_properties>`_ project on GitHub.
+This module is part of the `OCA/pms <https://github.com/OCA/pms/tree/19.0/multi_pms_properties>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.
