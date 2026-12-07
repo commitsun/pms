@@ -76,9 +76,22 @@ def migrate(env, version):  # noqa: C901 - one pass, kept in order on purpose
     board_properties = defaultdict(list)
     for row in _fetch(cr, "SELECT * FROM pms_board_service_pms_property_rel"):
         board_properties[row["board_service_id"]].append(row["pms_property_id"])
+    # A line without a product (its product was deleted) consumes and charges
+    # nothing a board service product can hold: it is left out.
+    cr.execute(
+        "SELECT (SELECT COUNT(*) FROM pms_board_service_line"
+        " WHERE active IS NOT FALSE AND product_id IS NULL)"
+        " + (SELECT COUNT(*) FROM pms_board_service_room_type_line"
+        " WHERE active IS NOT FALSE AND product_id IS NULL)"
+    )
+    without_product = cr.fetchone()[0]
+    if without_product:
+        _logger.warning("Board lines without a product left out: %s", without_product)
     board_lines = defaultdict(list)
     for row in _fetch(
-        cr, "SELECT * FROM pms_board_service_line WHERE active IS NOT FALSE ORDER BY id"
+        cr,
+        "SELECT * FROM pms_board_service_line "
+        "WHERE active IS NOT FALSE AND product_id IS NOT NULL ORDER BY id",
     ):
         board_lines[row["pms_board_service_id"]].append(row)
     copies = _fetch(cr, "SELECT * FROM pms_board_service_room_type_rel ORDER BY id")
@@ -86,7 +99,7 @@ def migrate(env, version):  # noqa: C901 - one pass, kept in order on purpose
     for row in _fetch(
         cr,
         "SELECT * FROM pms_board_service_room_type_line "
-        "WHERE active IS NOT FALSE ORDER BY id",
+        "WHERE active IS NOT FALSE AND product_id IS NOT NULL ORDER BY id",
     ):
         copy_lines[row["pms_board_service_room_type_id"]].append(row)
 
@@ -283,6 +296,7 @@ def migrate(env, version):  # noqa: C901 - one pass, kept in order on purpose
             JOIN pms_board_service_room_type_rel copy
               ON copy.id = line.pms_board_service_room_type_id
             WHERE rule.active IS NOT FALSE
+              AND line.product_id IS NOT NULL
               AND (rule.date_end IS NULL OR rule.date_end >= %s)
             ORDER BY rule.priority, rule.id
             """,
