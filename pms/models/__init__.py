@@ -25,8 +25,6 @@ from . import pms_availability_plan
 from . import pms_availability_plan_rule
 from . import pms_availability_plan_board_rule
 from . import pms_inventory_rule
-from . import pms_availability_plan_inventory
-from . import pms_board_service_legacy
 from . import pms_reservation_line
 from . import pms_checkin_partner
 from . import product_pricelist
@@ -55,3 +53,7 @@ from . import account_analytic_line
 from . import res_partner_category
 from . import res_country
 from . import account_payment_method_line
+# Temporary bridges for databases migrated from before board services as
+# products and pms.inventory.rule: they extend models defined above.
+from . import pms_availability_plan_inventory
+from . import pms_board_service_legacy
