@@ -15,6 +15,10 @@ its scopes:
 * a night with a row here is decided by it for the plan of the rate being sold
   (or the plan an API client publishes); any other night follows
   ``pms.inventory.rule``.
+
+Only the properties the database asked to keep per plan when it was migrated
+(system parameter ``pms.legacy_inventory_per_plan``) have rows; the others are
+on the new model.
 """
 
 from odoo import api, fields, models
@@ -118,9 +122,7 @@ class PmsAvailabilityPlanInventory(models.Model):
             date_to,
             room_type_ids=room_type_ids,
         ).items():
-            set_limits = [
-                value for value in limits if value is not None and value >= 0
-            ]
+            set_limits = [value for value in limits if value is not None and value >= 0]
             caps[key] = min(set_limits) if set_limits else None
         return caps
 
