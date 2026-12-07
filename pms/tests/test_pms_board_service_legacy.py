@@ -195,8 +195,9 @@ class TestBoardServiceLegacy(TestPms):
         Reservation = self.env["pms.reservation"]
         standard = Reservation.new(dict(values, room_type_id=self.standard.id))
         superior = Reservation.new(dict(values, room_type_id=self.superior.id))
-        self.assertIn(self.board, standard.allowed_board_service_ids)
-        self.assertNotIn(self.board, superior.allowed_board_service_ids)
+        # The new reservations hold new versions of the board services
+        self.assertIn(self.board, standard.allowed_board_service_ids._origin)
+        self.assertNotIn(self.board, superior.allowed_board_service_ids._origin)
 
     def test_a_copy_id_gives_its_board_service(self):
         self.env["pms.board.service.legacy"].create(
