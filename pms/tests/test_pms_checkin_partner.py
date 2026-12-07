@@ -157,6 +157,24 @@ class TestPmsCheckinPartner(TestPms):
         )
 
     @freeze_time("2012-01-14")
+    def test_onboard_reservation_clears_to_assign(self):
+        """
+        Check that the check-in confirms the room assignment: a reservation
+        flagged as pending assignment stops being so once a guest is on board
+        """
+        # ARRANGE
+        self.reservation_1.to_assign = True
+
+        # ACT
+        self.checkin1.action_on_board()
+
+        # ASSERT
+        self.assertFalse(
+            self.reservation_1.to_assign,
+            "the reservation is still pending assignment after the check-in",
+        )
+
+    @freeze_time("2012-01-14")
     def test_premature_checkin(self):
         """
         Check that cannot change checkin_partner state to onboard if
@@ -871,6 +889,42 @@ class TestPmsCheckinPartner(TestPms):
             "Partner should have been created and associated with the checkin",
         )
 
+    def test_contact_data_saved_in_partner_created_by_checkin(self):
+        """
+        The email and mobile entered together with the data that creates
+        the partner are saved in the new partner
+        """
+        # ACT
+        checkin = self.env["pms.checkin.partner"].create(
+            {
+                "firstname": "Pepe",
+                "lastname": "Paz",
+                "email": "pepe@example.com",
+                "mobile": "666777888",
+                "reservation_id": self.reservation_1.id,
+            }
+        )
+
+        # ASSERT
+        self.assertEqual(checkin.partner_id.email, "pepe@example.com")
+        self.assertEqual(checkin.partner_id.mobile, "666777888")
+
+    def test_contact_data_saved_in_partner_created_on_checkin_write(self):
+        """
+        The mobile written together with the names that create the partner
+        is saved in the new partner
+        """
+        # ARRANGE
+        checkin = self.env["pms.checkin.partner"].create(
+            {"reservation_id": self.reservation_1.id}
+        )
+
+        # ACT
+        checkin.write({"firstname": "Pepe", "lastname": "Paz", "mobile": "666777888"})
+
+        # ASSERT
+        self.assertEqual(checkin.partner_id.mobile, "666777888")
+
     def test_add_partner_data_from_checkin(self):
         """
         If the checkin_partner has some data that the partner doesn't have,
@@ -1424,3 +1478,21 @@ class TestPmsCheckinPartner(TestPms):
             lang_es.code,
             "Partner lang should match folio lang",
         )
+
+    def test_country_without_state_survives_partner_and_nationality(self):
+        """A residence country without state (most foreign countries) must not
+        be cleared when the guest gets a partner or a nationality.
+        """
+        france = self.env.ref("base.fr")
+        checkin = self.reservation_1.checkin_partner_ids.filtered(
+            lambda c: not c.partner_id
+        )[:1]
+        checkin.write(
+            {"firstname": "Jean", "lastname": "Dupont", "country_id": france.id}
+        )
+        checkin.partner_id = self.env["res.partner"].create(
+            {"firstname": "Jean", "lastname": "Dupont"}
+        )
+        self.assertEqual(checkin.country_id, france)
+        checkin.nationality_id = france
+        self.assertEqual(checkin.country_id, france)

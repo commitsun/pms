@@ -54,28 +54,11 @@ class TestPmsFolioSaleLine(TestPms):
                 "consumed_on": "after",
             }
         )
-        cls.board_service_test = cls.board_service = cls.env[
-            "pms.board.service"
-        ].create(
-            {
-                "name": "Test Board Service",
-                "default_code": "TPS",
-            }
-        )
-        cls.env["pms.board.service.line"].create(
-            {
-                "pms_board_service_id": cls.board_service_test.id,
-                "product_id": cls.product_test1.id,
-                "amount": 8,
-                "adults": True,
-            }
-        )
-        cls.board_service_room_type = cls.env["pms.board.service.room.type"].create(
-            {
-                "pms_room_type_id": cls.room_type_double.id,
-                "pms_board_service_id": cls.board_service_test.id,
-                "pms_property_id": cls.pms_property1.id,
-            }
+        cls.board_service_test = cls.board_service = cls._create_board_service(
+            "Test Board Service",
+            default_code="TPS",
+            list_price=8,
+            per_day=True,
         )
         cls.extra_service = cls.env["pms.service"].create(
             {
@@ -434,7 +417,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -473,7 +456,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -513,7 +496,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -556,7 +539,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -598,7 +581,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -641,7 +624,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -684,7 +667,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -728,7 +711,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -1294,26 +1277,8 @@ class TestPmsFolioSaleLine(TestPms):
     # BOARD SERVICE INCLUDED IN THE ROOM RATE
     def _create_included_board(self):
         """A board whose services are sold at zero, included in the room rate."""
-        board = self.env["pms.board.service"].create(
-            {
-                "name": "Included Board Test",
-                "default_code": "TIB",
-            }
-        )
-        self.env["pms.board.service.line"].create(
-            {
-                "pms_board_service_id": board.id,
-                "product_id": self.product_test1.id,
-                "amount": 0,
-                "adults": True,
-            }
-        )
-        return self.env["pms.board.service.room.type"].create(
-            {
-                "pms_room_type_id": self.room_type_double.id,
-                "pms_board_service_id": board.id,
-                "pms_property_id": self.pms_property1.id,
-            }
+        return self._create_board_service(
+            "Included Board Test", default_code="TIB", list_price=0
         )
 
     def _accommodation_line(self, reservation):
@@ -1333,7 +1298,7 @@ class TestPmsFolioSaleLine(TestPms):
         the board.
         """
         # ARRANGE
-        board_room_type = self._create_included_board()
+        board = self._create_included_board()
 
         # ACT
         reservation = self.env["pms.reservation"].create(
@@ -1344,7 +1309,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": board_room_type.id,
+                "board_service_id": board.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -1374,7 +1339,7 @@ class TestPmsFolioSaleLine(TestPms):
                 "adults": 2,
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
             }
         )
@@ -1421,7 +1386,7 @@ class TestPmsFolioSaleLine(TestPms):
         change.
         """
         # ARRANGE
-        board_room_type = self._create_included_board()
+        board = self._create_included_board()
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
@@ -1435,7 +1400,7 @@ class TestPmsFolioSaleLine(TestPms):
         )
 
         # ACT
-        reservation.board_service_room_id = board_room_type
+        reservation.board_service_id = board
 
         # ASSERT
         self.assertTrue(
@@ -1520,4 +1485,78 @@ class TestPmsFolioSaleLine(TestPms):
             room_line.section_id,
             section,
             "The sale line should point at the first section of the reservation",
+        )
+
+    def test_comp_fsl_rooms_ordered_by_first_night(self):
+        """
+        Check that the room sale lines follow the stay, not the price.
+        ------------
+        read_group sorts the nights by price, so the folio and the invoice
+        listed the cheapest nights first whatever their dates were.
+        """
+        # ARRANGE
+        r_test = self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "checkin": datetime.datetime.now(),
+                "checkout": datetime.datetime.now() + datetime.timedelta(days=3),
+                "adults": 2,
+                "room_type_id": self.room_type_double.id,
+                "partner_id": self.env.ref("base.res_partner_12").id,
+                "sale_channel_origin_id": self.sale_channel_direct1.id,
+            }
+        )
+
+        # ACT
+        nights = r_test.reservation_line_ids.sorted("date")
+        nights[0].price = 112
+        nights[1].price = 99
+        nights[2].price = 105
+
+        # ASSERT
+        room_lines = r_test.folio_id.sale_line_ids.filtered(
+            lambda x: not x.display_type
+        ).sorted("sequence")
+        self.assertEqual(
+            room_lines.mapped("price_unit"),
+            [112, 99, 105],
+            "Room sale lines should be ordered by their first night",
+        )
+
+    def test_comp_fsl_rooms_price_change_keeps_line_of_most_nights(self):
+        """
+        Check that a new price on one night keeps the line of the others.
+        ------------
+        Changing the price of the first night splits the line in two groups.
+        The existing sale line must stay with the group holding most of its
+        nights, not with the group that sorts first.
+        """
+        # ARRANGE
+        r_test = self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "checkin": datetime.datetime.now(),
+                "checkout": datetime.datetime.now() + datetime.timedelta(days=3),
+                "adults": 2,
+                "room_type_id": self.room_type_double.id,
+                "partner_id": self.env.ref("base.res_partner_12").id,
+                "sale_channel_origin_id": self.sale_channel_direct1.id,
+            }
+        )
+        r_test.flush_recordset()
+        previous_line = r_test.folio_id.sale_line_ids.filtered(
+            lambda x: not x.display_type
+        )
+        previous_price = previous_line.price_unit
+        nights = r_test.reservation_line_ids.sorted("date")
+
+        # ACT
+        nights[0].price = previous_price + 50
+        r_test.flush_recordset()
+
+        # ASSERT
+        self.assertEqual(
+            (previous_line.price_unit, previous_line.reservation_line_ids),
+            (previous_price, nights[1:]),
+            "The existing sale line should keep the nights that kept its price",
         )

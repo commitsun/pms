@@ -4,7 +4,7 @@ from freezegun import freeze_time
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -816,6 +816,39 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
                 }
             )
 
+    def _children_occupy_capacity(self):
+        """Count children towards the capacity, which is off by default."""
+        self.env["ir.config_parameter"].sudo().set_param(
+            "pms.children_occupy_capacity", "True"
+        )
+
+    @freeze_time("2012-01-14")
+    def test_children_do_not_occupy_by_default(self):
+        """Children take no place unless the property says otherwise.
+
+        Properties have been taking these reservations all along, so counting
+        children is theirs to turn on and never something an upgrade does.
+        """
+        # NO ARRANGE
+        # ACT
+        reservation = self.env["pms.reservation"].create(
+            {
+                "adults": 2,
+                "children": 3,
+                "checkin": datetime.datetime.now(),
+                "checkout": datetime.datetime.now() + datetime.timedelta(days=1),
+                "preferred_room_id": self.room1.id,
+                "partner_id": self.partner1.id,
+                "pms_property_id": self.pms_property1.id,
+                "sale_channel_origin_id": self.sale_channel_direct.id,
+            }
+        )
+        reservation.flush_recordset()
+        # ASSERT
+        self.assertEqual(
+            reservation.children, 3, "The children should fit in a double room"
+        )
+
     @freeze_time("2012-01-14")
     def test_manage_children_raise(self):
         # TEST CASE
@@ -823,27 +856,238 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         Check if the error occurs when trying to put more people than the
         capacity of the room.
         --------------
-         Create a reservation with a double room whose capacity is two and try to create
-         it with two adults and a child occupying the room.
+         Create a reservation with a double room whose capacity is two and no
+         children places, and try to create it with two adults and a child.
         """
-        # NO ARRANGE
+        # ARRANGE
+        self._children_occupy_capacity()
         # ACT & ASSERT
-        with self.assertRaises(
+        with self.assertRaisesRegex(
             ValidationError,
+            "capacity",
             msg="The number of people is greater than the capacity of the room",
         ):
             reservation = self.env["pms.reservation"].create(
                 {
                     "adults": 2,
-                    "children_occupying": 1,
+                    "children": 1,
                     "checkin": datetime.datetime.now(),
                     "checkout": datetime.datetime.now() + datetime.timedelta(days=1),
                     "preferred_room_id": self.room1.id,
                     "partner_id": self.partner1.id,
                     "pms_property_id": self.pms_property1.id,
+                    "sale_channel_origin_id": self.sale_channel_direct.id,
                 }
             )
             reservation.flush_recordset()
+
+    @freeze_time("2012-01-14")
+    def test_children_use_children_capacity(self):
+        """
+        Check that children overflow into the children places of the room.
+        --------------
+        Create a room with two regular places and one children place, and a
+        reservation with two adults and one child: the child does not fit in
+        the regular places but takes the children one.
+        """
+        # ARRANGE
+        self._children_occupy_capacity()
+        room = self.env["pms.room"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "name": "Double with bunk bed",
+                "room_type_id": self.room_type_double.id,
+                "capacity": 2,
+                "children_capacity": 1,
+            }
+        )
+        # ACT
+        reservation = self.env["pms.reservation"].create(
+            {
+                "adults": 2,
+                "children": 1,
+                "checkin": datetime.datetime.now(),
+                "checkout": datetime.datetime.now() + datetime.timedelta(days=1),
+                "preferred_room_id": room.id,
+                "partner_id": self.partner1.id,
+                "pms_property_id": self.pms_property1.id,
+                "sale_channel_origin_id": self.sale_channel_direct.id,
+            }
+        )
+        reservation.flush_recordset()
+        # ASSERT
+        self.assertEqual(
+            reservation.children,
+            1,
+            "The child should take the children place of the room",
+        )
+
+    @freeze_time("2012-01-14")
+    def test_adults_do_not_use_children_capacity(self):
+        """
+        Check that adults never take the children places of the room.
+        --------------
+        Create a room with two regular places and two children places, and try
+        to book it for three adults: the room holds four guests but only two
+        of them can be adults.
+        """
+        # ARRANGE
+        room = self.env["pms.room"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "name": "Double with two bunk beds",
+                "room_type_id": self.room_type_double.id,
+                "capacity": 2,
+                "children_capacity": 2,
+            }
+        )
+        # ACT & ASSERT
+        with self.assertRaisesRegex(
+            ValidationError,
+            "capacity",
+            msg="Adults cannot occupy the children places of the room",
+        ):
+            reservation = self.env["pms.reservation"].create(
+                {
+                    "adults": 3,
+                    "checkin": datetime.datetime.now(),
+                    "checkout": datetime.datetime.now() + datetime.timedelta(days=1),
+                    "preferred_room_id": room.id,
+                    "partner_id": self.partner1.id,
+                    "pms_property_id": self.pms_property1.id,
+                    "sale_channel_origin_id": self.sale_channel_direct.id,
+                }
+            )
+            reservation.flush_recordset()
+
+    def _occupancy_priced_reservation(self):
+        """A reservation of a room type priced for two adults, 20% less each."""
+        self.room_type_double.default_occupancy = 2
+        self.env["pms.pricelist.occupancy"].create(
+            {
+                "pricelist_id": self.pricelist1.id,
+                "room_type_id": self.room_type_double.id,
+                "decrease_mode": "percent",
+                "decrease_value": 20.0,
+            }
+        )
+        return self.env["pms.reservation"].create(
+            {
+                "adults": 2,
+                "checkin": fields.date.today(),
+                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "room_type_id": self.room_type_double.id,
+                "partner_id": self.partner1.id,
+                "pricelist_id": self.pricelist1.id,
+                "pms_property_id": self.pms_property1.id,
+                "sale_channel_origin_id": self.sale_channel_direct.id,
+            }
+        )
+
+    def test_changing_the_adults_keeps_the_prices(self):
+        """The nights keep their price, as they do when the pricelist or the
+        room type change: a price already given is only updated on purpose."""
+        # ARRANGE
+        reservation = self._occupancy_priced_reservation()
+        price_for_two = reservation.reservation_line_ids[0].price
+        self.assertTrue(
+            price_for_two, "The night needs a price for the test to mean anything"
+        )
+        # ACT
+        reservation.adults = 1
+        # ASSERT
+        self.assertAlmostEqual(
+            reservation.reservation_line_ids[0].price,
+            price_for_two,
+            places=2,
+            msg="Changing the adults should not reprice the nights by itself",
+        )
+
+    def test_changing_the_adults_flags_the_prices_as_outdated(self):
+        """The form tells the prices no longer match the adults staying."""
+        # ARRANGE
+        reservation = self._occupancy_priced_reservation()
+        form = Form(reservation)
+        self.assertFalse(
+            form.show_update_pricelist, "Nothing changed yet, nothing to update"
+        )
+        # ACT
+        form.adults = 1
+        # ASSERT
+        self.assertTrue(
+            form.show_update_pricelist,
+            "Changing the adults should offer to update the prices",
+        )
+
+    def test_updating_the_prices_follows_the_adults(self):
+        """Updating the prices on purpose prices the nights for the adults
+        staying, every time it is asked for."""
+        # ARRANGE
+        reservation = self._occupancy_priced_reservation()
+        price_for_two = reservation.reservation_line_ids[0].price
+        # ACT & ASSERT
+        reservation.adults = 1
+        reservation.update_prices()
+        self.assertAlmostEqual(
+            reservation.reservation_line_ids[0].price,
+            price_for_two * 0.8,
+            places=2,
+            msg="One adult below the default occupancy should discount 20%",
+        )
+        reservation.adults = 2
+        reservation.update_prices()
+        self.assertAlmostEqual(
+            reservation.reservation_line_ids[0].price,
+            price_for_two,
+            places=2,
+            msg="Going back to two adults should bring the price back",
+        )
+
+    def test_a_night_added_later_is_priced_for_the_adults(self):
+        """A night with no price yet is priced for the adults staying, while
+        the nights that had one keep it."""
+        # ARRANGE
+        reservation = self._occupancy_priced_reservation()
+        price_for_two = reservation.reservation_line_ids[0].price
+        reservation.adults = 1
+        # ACT
+        reservation.checkout = fields.date.today() + datetime.timedelta(days=2)
+        # ASSERT
+        nights = reservation.reservation_line_ids.sorted("date")
+        self.assertEqual(len(nights), 2, "The reservation should hold two nights")
+        self.assertAlmostEqual(
+            nights[0].price,
+            price_for_two,
+            places=2,
+            msg="The night that had a price should keep it",
+        )
+        self.assertAlmostEqual(
+            nights[1].price,
+            price_for_two * 0.8,
+            places=2,
+            msg="The new night should be priced for one adult",
+        )
+
+    def test_prices_written_along_with_the_adults_are_kept(self):
+        """Whoever writes the adults and the prices of the nights together,
+        as a channel manager does with what an OTA sold, gets those prices."""
+        # ARRANGE
+        reservation = self._occupancy_priced_reservation()
+        night = reservation.reservation_line_ids
+        # ACT
+        reservation.write(
+            {
+                "adults": 1,
+                "reservation_line_ids": [(1, night.id, {"price": 70.0})],
+            }
+        )
+        # ASSERT
+        self.assertAlmostEqual(
+            night.price,
+            70.0,
+            places=2,
+            msg="The price written should not be replaced by the pricelist one",
+        )
 
     def test_reservation_action_assign(self):
         """
@@ -1078,7 +1322,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             }
         )
         r = reservation.checkin
-        checkin_expected = datetime.datetime(r.year, r.month, r.day, 12, 00)
+        # The property's default arrival hour
+        checkin_expected = datetime.datetime(r.year, r.month, r.day, 14, 00)
         checkin_expected = self.pms_property1.date_property_timezone(checkin_expected)
 
         self.assertEqual(
@@ -1101,7 +1346,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
                 "pms_property_id": self.pms_property1.id,
                 "room_type_id": self.room_type_double.id,
                 "availability_plan_id": self.room_type_availability.id,
-                "date": fields.date.today() + datetime.timedelta(days=153),
+                "date_from": fields.date.today() + datetime.timedelta(days=153),
+                "date_to": fields.date.today() + datetime.timedelta(days=153),
             }
         )
         reservation = self.env["pms.reservation"].create(
@@ -1204,6 +1450,86 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             reservation.pricelist_id.id,
             reservation.agency_id.property_product_pricelist.id,
             "Rervation pricelist doesn't match with Agency pricelist",
+        )
+
+    def test_partner_pricelist_from_another_property(self):
+        """
+        Check that a reservation does not take the partner pricelist
+        when that pricelist is restricted to another property.
+        -------------
+        Create a reservation without pricelist in pms_property2 for a
+        partner whose pricelist only belongs to pms_property1. The
+        reservation and its folio must take the default pricelist of
+        pms_property2 instead of failing on the property check.
+        """
+        self.create_pricelist_by_property_scenario()
+        reservation = self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property2.id,
+                "checkin": fields.date.today() + datetime.timedelta(days=150),
+                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "partner_id": self.partner_pricelist_property1.id,
+                "room_type_id": self.room_type_property2.id,
+                "sale_channel_origin_id": self.sale_channel_direct.id,
+            }
+        )
+        self.assertEqual(
+            reservation.pricelist_id,
+            self.pricelist_property2,
+            "The reservation took a partner pricelist of another property",
+        )
+        self.assertEqual(
+            reservation.folio_id.pricelist_id,
+            self.pricelist_property2,
+            "The folio took a partner pricelist of another property",
+        )
+
+    def test_agency_pricelist_from_another_property(self):
+        """
+        Check that a reservation does not take the agency pricelist
+        when that pricelist is restricted to another property.
+        -------------
+        Create a reservation without partner in pms_property2 for an
+        agency that applies its pricelist, which only belongs to
+        pms_property1. The reservation and its folio must take the
+        default pricelist of pms_property2 instead of failing on the
+        property check.
+        """
+        self.create_pricelist_by_property_scenario()
+        sale_channel1 = self.env["pms.sale.channel"].create(
+            {
+                "name": "Test Indirect",
+                "channel_type": "indirect",
+            }
+        )
+        agency = self.env["res.partner"].create(
+            {
+                "firstname": "partner1",
+                "is_agency": True,
+                "sale_channel_id": sale_channel1.id,
+                "apply_pricelist": True,
+                "property_product_pricelist": self.pricelist_property1.id,
+            }
+        )
+        reservation = self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property2.id,
+                "checkin": fields.date.today() + datetime.timedelta(days=150),
+                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "agency_id": agency.id,
+                "room_type_id": self.room_type_property2.id,
+                "sale_channel_origin_id": self.sale_channel_direct.id,
+            }
+        )
+        self.assertEqual(
+            reservation.pricelist_id,
+            self.pricelist_property2,
+            "The reservation took an agency pricelist of another property",
+        )
+        self.assertEqual(
+            reservation.folio_id.pricelist_id,
+            self.pricelist_property2,
+            "The folio took an agency pricelist of another property",
         )
 
     def test_compute_access_url(self):
@@ -1731,6 +2057,73 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation.action_cancel()
         reservation.flush_recordset()
         self.assertEqual(reservation.cancelled_reason, "late", "-----------")
+
+    def _create_reservation_with_rule(self, rule_vals, days_to_checkin):
+        rule = self.env["pms.cancelation.rule"].create(
+            dict(
+                {
+                    "name": "Cancelation Rule Test",
+                    "pms_property_ids": [self.pms_property1.id],
+                },
+                **rule_vals,
+            )
+        )
+        pricelist = self.env["product.pricelist"].create(
+            {
+                "name": "Pricelist Test",
+                "pms_property_ids": [self.pms_property1.id],
+                "cancelation_rule_id": rule.id,
+                "availability_plan_id": self.availability_plan1.id,
+                "is_pms_available": True,
+            }
+        )
+        partner = self.env["res.partner"].create({"firstname": "Host1"})
+        checkin = fields.date.today() + datetime.timedelta(days=days_to_checkin)
+        return self.env["pms.reservation"].create(
+            {
+                "checkin": checkin,
+                "checkout": checkin + datetime.timedelta(days=3),
+                "room_type_id": self.room_type_double.id,
+                "partner_id": partner.id,
+                "pms_property_id": self.pms_property1.id,
+                "pricelist_id": pricelist.id,
+                "sale_channel_origin_id": self.sale_channel_direct.id,
+            }
+        )
+
+    @freeze_time("2012-01-14")
+    def test_cancelation_reason_non_refundable(self):
+        """
+        A non-refundable rule applies the late penalty whenever the
+        reservation is cancelled before check-in, however far ahead.
+        """
+        reservation = self._create_reservation_with_rule(
+            {"is_non_refundable": True, "days_intime": 0}, days_to_checkin=30
+        )
+        reservation.action_cancel()
+        reservation.flush_recordset()
+        self.assertEqual(
+            reservation.cancelled_reason,
+            "late",
+            "A non-refundable rule must always apply the late penalty",
+        )
+
+    @freeze_time("2012-01-14")
+    def test_cancelation_reason_zero_days_is_free_until_arrival(self):
+        """
+        Without the non-refundable flag, 0 free cancellation days means
+        that cancellation is free until the day of arrival.
+        """
+        reservation = self._create_reservation_with_rule(
+            {"days_intime": 0}, days_to_checkin=30
+        )
+        reservation.action_cancel()
+        reservation.flush_recordset()
+        self.assertEqual(
+            reservation.cancelled_reason,
+            "intime",
+            "With 0 free cancellation days, cancelling before arrival is free",
+        )
 
     @freeze_time("2012-01-14")
     def test_compute_checkin_partner_count(self):
@@ -3173,35 +3566,13 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             }
         )
         self.service.flush_recordset()
-        self.product_test1 = self.env["product.product"].create(
-            {
-                "name": "Test Product 1",
-                "per_day": True,
-                "consumed_on": "after",
-            }
-        )
-        self.board_service_test = self.env["pms.board.service"].create(
-            {
-                "name": "Test Board Service",
-                "default_code": "TPS",
-                "pms_property_ids": [self.pms_property1.id],
-            }
-        )
-
-        self.env["pms.board.service.line"].create(
-            {
-                "pms_board_service_id": self.board_service_test.id,
-                "product_id": self.product_test1.id,
-                "amount": 8,
-                "adults": True,
-            }
-        )
-        self.board_service_room_type = self.env["pms.board.service.room.type"].create(
-            {
-                "pms_room_type_id": self.room_type_double.id,
-                "pms_board_service_id": self.board_service_test.id,
-                "pms_property_id": self.pms_property1.id,
-            }
+        self.board_service_test = self._create_board_service(
+            "Test Board Service",
+            default_code="TPS",
+            list_price=8,
+            per_day=True,
+            consumed_on="after",
+            pms_property_ids=[self.pms_property1.id],
         )
         checkin = fields.date.today()
         checkout = checkin + datetime.timedelta(days=11)
@@ -3219,7 +3590,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(reservation_vals)
         reservation.write(
             {
-                "board_service_room_id": self.board_service_room_type.id,
+                "board_service_id": self.board_service_test.id,
             }
         )
 

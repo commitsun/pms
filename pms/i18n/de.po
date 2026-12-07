@@ -1940,6 +1940,22 @@ msgstr ""
 "Um eine Transaktion zu erstellen, ist ein Zahlungsempfänger erforderlich."
 
 #. module: pms
+#. odoo-python
+#: code:addons/pms/models/pms_room_type.py:0
+#, python-format
+msgid "A percentage variation must be greater than -100%."
+msgstr ""
+
+#. module: pms
+#. odoo-python
+#: code:addons/pms/models/pms_room_type.py:0
+#, python-format
+msgid ""
+"A room type cannot derive its price from itself, directly or through other "
+"room types."
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,help:pms.field_folio_advance_payment_inv__advance_payment_method
 msgid ""
 "A standard invoice is issued with all the order                 lines ready "
@@ -2139,6 +2155,13 @@ msgstr "Zu Zimmername hinzufügen"
 #: model_terms:ir.ui.view,arch_db:pms.booking_engine
 msgid "Add to Folio"
 msgstr "Zu Folio hinzufügen"
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room_type__price_derivation_value
+msgid ""
+"Added to the price of the base room type, as an amount in the currency of "
+"the pricelist or as a percentage of that price. Negative values lower it"
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_room_type__additional_product_tag_ids
@@ -3772,9 +3795,9 @@ msgid "Children"
 msgstr "Kinder"
 
 #. module: pms
-#: model:ir.model.fields,field_description:pms.field_pms_reservation__children_occupying
-msgid "Children Occupying"
-msgstr "Kinder besetzend"
+#: model:ir.model.fields,field_description:pms.field_pms_room__children_capacity
+msgid "Children Capacity"
+msgstr ""
 
 #. module: pms
 #: model_terms:ir.ui.view,arch_db:pms.several_partners_wizard
@@ -4572,11 +4595,6 @@ msgid "Dates Incongruence"
 msgstr "Daten Inkongruenz"
 
 #. module: pms
-#: model:ir.model.fields,field_description:pms.field_pms_cancelation_rule__days_intime
-msgid "Days Late"
-msgstr "Tage überfällig"
-
-#. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_folio__days_to_checkin
 msgid "Days To Checkin"
 msgstr "Tage bis zum Check-In"
@@ -4709,6 +4727,21 @@ msgid ""
 msgstr ""
 "Je nach den installierten Modulen können Sie damit den Weg des Produkts "
 "festlegen: ob es gekauft, hergestellt, auf Bestellung aufgefüllt wird usw."
+
+#. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_room_type__price_derivation_pricelist_ids
+msgid "Derive in Pricelists"
+msgstr ""
+
+#. module: pms
+#: model_terms:ir.ui.view,arch_db:pms.pms_room_type_view_form
+msgid "Derived Price"
+msgstr ""
+
+#. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_room_type__price_derived_room_type_ids
+msgid "Derived Room Types"
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,field_description:pms.field_folio_sale_line__name
@@ -5354,6 +5387,11 @@ msgid "Fiscal Position"
 msgstr "Steuerzuordnung"
 
 #. module: pms
+#: model:ir.model.fields.selection,name:pms.selection__pms_room_type__price_derivation_type__amount
+msgid "Fixed amount"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,field_description:pms.field_ir_pms_property__value_float
 msgid "Float Field Value"
 msgstr "Fließkomma-Feldwert"
@@ -5692,9 +5730,19 @@ msgid "Free Bar"
 msgstr "Bar Gratis"
 
 #. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_cancelation_rule__days_intime
+msgid "Free Cancellation Days"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_room_type__free_qty
 msgid "Free To Use Quantity "
 msgstr "Kostenlos nutzbare Menge "
+
+#. module: pms
+#: model_terms:ir.ui.view,arch_db:pms.pms_cancelation_rule_form
+msgid "Free cancellation up to (days before check-in)"
+msgstr ""
 
 #. module: pms
 #: model_terms:ir.ui.view,arch_db:pms.massive_changes_wizard
@@ -7294,6 +7342,11 @@ msgstr ""
 "        unabhängig davon, was im Tarif angegeben ist"
 
 #. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_massive_changes_wizard__price_derived_room_type_ids
+msgid "Left Out (Derived Price)"
+msgstr ""
+
+#. module: pms
 #: model:ir.model,name:pms.model_pms_wizard_reservation_lines_split
 msgid "Lines available to split"
 msgstr "Verfügbare Zeilen zum Splitten"
@@ -7506,11 +7559,6 @@ msgid "Max. Stay can't be less than zero"
 msgstr "Max. Aufenthalt kann nicht kleiner als Null sein"
 
 #. module: pms
-#: model_terms:ir.ui.view,arch_db:pms.pms_cancelation_rule_form
-msgid "Max. days InTime before Checkin"
-msgstr "Max. Tage InTime vor Check-In"
-
-#. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_room_type__tourist_tax_max_age
 #: model:ir.model.fields,field_description:pms.field_product_product__tourist_tax_max_age
 #: model:ir.model.fields,field_description:pms.field_product_template__tourist_tax_max_age
@@ -7521,12 +7569,6 @@ msgstr "Höchstalter"
 #: model:ir.model.fields,help:pms.field_pms_property__max_amount_simplified_invoice
 msgid "Maximum amount to create the simplified invoice"
 msgstr "Höchstbetrag für die Erstellung der vereinfachten Rechnung"
-
-#. module: pms
-#: model:ir.model.fields,help:pms.field_pms_cancelation_rule__days_intime
-msgid "Maximum number of days for free cancellation before Checkin"
-msgstr ""
-"Maximale Anzahl der Tage für eine kostenlose Stornierung vor dem Check-In"
 
 #. module: pms
 #: model:ir.model.fields,help:pms.field_pms_availability_plan_rule__max_avail
@@ -7653,6 +7695,14 @@ msgstr "Mindestalter"
 #: model:ir.model.fields,field_description:pms.field_pms_room_type__orderpoint_ids
 msgid "Minimum Stock Rules"
 msgstr "Regeln für den Mindestbestand"
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_cancelation_rule__days_intime
+msgid ""
+"Minimum number of days before check-in to cancel free of charge. Later "
+"cancellations apply the late penalty. With 0, cancellation is free until the "
+"day of arrival."
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,help:pms.field_pms_room_type__min_price
@@ -7971,6 +8021,11 @@ msgid "NoShow first days"
 msgstr "No-Show erste Tage"
 
 #. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_cancelation_rule__is_non_refundable
+msgid "Non-refundable"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields.selection,name:pms.selection__pms_booking_duplicate__reservation_type__normal
 #: model:ir.model.fields.selection,name:pms.selection__pms_booking_engine__reservation_type__normal
 #: model:ir.model.fields.selection,name:pms.selection__pms_folio__reservation_type__normal
@@ -8083,9 +8138,11 @@ msgstr ""
 "Anzahl der Check-In-Partner, die zum Einchecken in eine Reservierung anstehen"
 
 #. module: pms
-#: model:ir.model.fields,help:pms.field_pms_reservation__children_occupying
-msgid "Number of children there in guest list whose presence counts"
-msgstr "Anzahl der Kinder auf der Gästeliste, deren Anwesenheit zählt"
+#: model:ir.model.fields,help:pms.field_pms_reservation__children
+msgid ""
+"Number of children there in guest list. They take the regular places of the "
+"room first, and only overflow into its children places"
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_checkin_partner__message_has_error_counter
@@ -8147,6 +8204,19 @@ msgid "Number of outgoing stock moves in the past 12 months"
 msgstr "Anzahl der ausgehenden Aktienbewegungen in den letzten 12 Monaten"
 
 #. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room__capacity
+msgid "Number of places where anyone can sleep, adults or children"
+msgstr ""
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room__children_capacity
+msgid ""
+"Number of places where only children can sleep, such as child bunk beds. "
+"Adults never occupy them, children occupy them only once the regular "
+"capacity is full"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_room_type__pricelist_item_count
 msgid "Number of price rules"
 msgstr "Anzahl der Preisregeln"
@@ -8184,14 +8254,6 @@ msgstr "Anzahl der Dienste im Folio"
 #: model:ir.model.fields,help:pms.field_pms_service__product_qty
 msgid "Number of services that were sold"
 msgstr "Anzahl der verkauften Dienstleistungen"
-
-#. module: pms
-#: model:ir.model.fields,help:pms.field_pms_reservation__children
-msgid ""
-"Number total of children there in guest list,whose presence counts or not"
-msgstr ""
-"Gesamtzahl der Kinder auf der Gästeliste, unabhängig davon ob die "
-"Anwesenheit zählt oder nicht"
 
 #. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_reservation_duplicate__occupied_room
@@ -8833,6 +8895,11 @@ msgid "Pending arrival"
 msgstr "Erwartete Ankunft"
 
 #. module: pms
+#: model:ir.model.fields.selection,name:pms.selection__pms_room_type__price_derivation_type__percent
+msgid "Percentage"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,help:pms.field_pms_reservation__commission_percent
 msgid "Percentage corresponding to commission"
 msgstr "Prozentsatz, der der Provision entspricht"
@@ -8970,6 +9037,11 @@ msgid "Price"
 msgstr "Preis"
 
 #. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_room_type__price_base_room_type_id
+msgid "Price Derived From"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,field_description:pms.field_folio_sale_line__price_reduce
 msgid "Price Reduce"
 msgstr "Reduzierung Preis"
@@ -8985,6 +9057,11 @@ msgid "Price Reduce Tax included"
 msgstr "Preis abzüglich Steuern inklusive"
 
 #. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_room_type__price_derivation_rounding
+msgid "Price Rounding"
+msgstr ""
+
+#. module: pms
 #: model_terms:ir.ui.view,arch_db:pms.portal_my_reservation_detail
 msgid "Price Total"
 msgstr "Gesamtpreis"
@@ -8993,6 +9070,16 @@ msgstr "Gesamtpreis"
 #: model:ir.model.fields,field_description:pms.field_folio_sale_line__price_unit
 msgid "Price Unit"
 msgstr "Preiseinheit"
+
+#. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_room_type__price_derivation_value
+msgid "Price Variation"
+msgstr ""
+
+#. module: pms
+#: model:ir.model.fields,field_description:pms.field_pms_room_type__price_derivation_type
+msgid "Price Variation Type"
+msgstr ""
 
 #. module: pms
 #: model_terms:ir.ui.view,arch_db:pms.pms_property_views_form
@@ -9174,6 +9261,13 @@ msgstr "Preislisten für einen Verkaufskanal"
 #: model:ir.model.fields,help:pms.field_pms_availability_plan__pms_pricelist_ids
 msgid "Pricelists of the availability plan "
 msgstr "Preislisten des Verfügbarkeitsplans "
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room_type__price_derivation_pricelist_ids
+msgid ""
+"Pricelists where the price is derived. Leave it empty to derive it in all of "
+"them"
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,help:pms.field_pms_board_service_room_type__pricelist_ids
@@ -10381,6 +10475,13 @@ msgid "Room type line in Booking Engine"
 msgstr "Wohneinheitstypzeile in der Buchungsmaschine"
 
 #. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room_type__price_base_room_type_id
+msgid ""
+"Room type whose price is the base of this one in the pricelists without a "
+"rule of their own for it"
+msgstr ""
+
+#. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_massive_changes_wizard__board_service_room_type_ids
 msgid "Room type's board services"
 msgstr "Verpflegungsleistungen des Wohneinheitstyps"
@@ -10389,6 +10490,29 @@ msgstr "Verpflegungsleistungen des Wohneinheitstyps"
 #: model:ir.model.fields,field_description:pms.field_wizard_folio_changes__room_type_filter_ids
 msgid "Room types"
 msgstr "Wohneinheitstypen"
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_massive_changes_wizard__room_type_ids
+msgid ""
+"Room types to apply the changes to. Leave it empty to apply them to all the "
+"room types of the properties, except for the prices of the room types whose "
+"price is derived from another one"
+msgstr ""
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_massive_changes_wizard__price_derived_room_type_ids
+msgid ""
+"Room types whose price is derived from another one in the selected "
+"pricelists. As no room type is selected, the new price is not set on them: "
+"they keep following the room type their price is derived from, except on the "
+"dates they have a price of their own, which is kept. Select them explicitly "
+"to give them a price of their own"
+msgstr ""
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room_type__price_derived_room_type_ids
+msgid "Room types whose price is derived from this one"
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_reservation__rooms
@@ -10459,6 +10583,13 @@ msgstr "Wohneinheiten, die zum Wohneinheitstyp gehören."
 #: model:ir.model.fields,help:pms.field_pms_booking_duplicate__line_ids
 msgid "Rooms to create"
 msgstr "Wohneinheiten erstellen"
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room_type__price_derivation_rounding
+msgid ""
+"Round the prices derived by a percentage to a multiple of this value, e.g. 1 "
+"for whole amounts. Zero rounds them to the currency"
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,field_description:pms.field_pms_room_type__route_ids
@@ -11934,12 +12065,6 @@ msgid "The main manager in the folio"
 msgstr "Der wichtigste Manager im Folio"
 
 #. module: pms
-#: model:ir.model.fields,help:pms.field_pms_room__capacity
-msgid "The maximum number of people that can occupy a room"
-msgstr ""
-"Die maximale Anzahl von Personen, die einen Wohneinheit bewohnen können"
-
-#. module: pms
 #: model:ir.model.fields,help:pms.field_pms_team_member__pms_role
 msgid ""
 "The member role in the organizationIt can be 'Reception', 'Revenue', "
@@ -12034,6 +12159,21 @@ msgstr ""
 #: model:ir.model.fields,help:pms.field_pms_reservation_line__price
 msgid "The price in a reservation line"
 msgstr "Der Preis in einer Reservierungszeile"
+
+#. module: pms
+#. odoo-python
+#: code:addons/pms/models/pms_room_type.py:0
+#: code:addons/pms/models/product_pricelist_item.py:0
+#, python-format
+msgid "The price of %(room_type)s is derived through too many levels."
+msgstr ""
+
+#. module: pms
+#. odoo-python
+#: code:addons/pms/models/pms_room_type.py:0
+#, python-format
+msgid "The price rounding can't be negative."
+msgstr ""
 
 #. module: pms
 #: model:ir.model.fields,help:pms.field_pms_folio__amount_untaxed
@@ -12140,6 +12280,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/pms/models/pms_reservation.py:0
 #, python-format
+msgid ""
+"The reservation %(reservation)s is already invoiced in %(invoices)s, so it "
+"cannot be cancelled. Refund that invoice first: the refund releases the "
+"reservation and then it can be cancelled."
+msgstr ""
+
+#. module: pms
+#. odoo-python
+#: code:addons/pms/models/pms_reservation.py:0
+#, python-format
 msgid "The reservation must be canceled by action: action_cancel"
 msgstr ""
 "Die Reservierung muss durch eine Aktion storniert werden: action_cancel"
@@ -12179,8 +12329,9 @@ msgstr "Der Ertragsmanager im Folio"
 #: code:addons/pms/models/pms_reservation_line.py:0
 #, python-format
 msgid ""
-"The room %(room)s can't hold %(occupancy)s guests (maximum capacity: "
-"%(capacity)s) (%(reservation)s)"
+"The room %(room)s can't hold %(adults)s adults and %(children)s children "
+"(capacity: %(capacity)s, children places: %(children_capacity)s) "
+"(%(reservation)s)"
 msgstr ""
 
 #. module: pms
@@ -12342,6 +12493,13 @@ msgstr "Es sind keine Check-Ins zu drucken"
 #, python-format
 msgid "There is no availability for the room type {room_type} on {date}"
 msgstr "Es gibt keine Verfügbarkeit für den Zimmertyp {room_type} am {date}"
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_cancelation_rule__is_non_refundable
+msgid ""
+"There is no free cancellation period: the late penalty applies whenever the "
+"reservation is cancelled before check-in."
+msgstr ""
 
 #. module: pms
 #. odoo-python
@@ -13338,6 +13496,13 @@ msgstr ""
 "betrachtet, auch wenn noch bestellte Mengen zur Fakturierung anstehen."
 
 #. module: pms
+#: model:ir.model.fields,help:pms.field_pms_room_type__price_derivation_type
+msgid ""
+"Whether the variation is a fixed amount or a percentage of the price of the "
+"base room type"
+msgstr ""
+
+#. module: pms
 #: model:pms.amenity,name:pms.pms_amenity_wi_fi
 msgid "Wi-Fi"
 msgstr "WLAN"
@@ -13729,6 +13894,32 @@ msgstr ""
 #, python-format
 msgid "{room_name}: No room available in {checkin} <-> {checkout}."
 msgstr "{room_name}: Kein Zimmer verfügbar in {checkin} <-> {checkout}."
+
+#~ msgid "Children Occupying"
+#~ msgstr "Kinder besetzend"
+
+#~ msgid "Number of children there in guest list whose presence counts"
+#~ msgstr "Anzahl der Kinder auf der Gästeliste, deren Anwesenheit zählt"
+
+#~ msgid ""
+#~ "Number total of children there in guest list,whose presence counts or not"
+#~ msgstr ""
+#~ "Gesamtzahl der Kinder auf der Gästeliste, unabhängig davon ob die "
+#~ "Anwesenheit zählt oder nicht"
+
+#~ msgid "The maximum number of people that can occupy a room"
+#~ msgstr ""
+#~ "Die maximale Anzahl von Personen, die einen Wohneinheit bewohnen können"
+
+#~ msgid "Days Late"
+#~ msgstr "Tage überfällig"
+
+#~ msgid "Max. days InTime before Checkin"
+#~ msgstr "Max. Tage InTime vor Check-In"
+
+#~ msgid "Maximum number of days for free cancellation before Checkin"
+#~ msgstr ""
+#~ "Maximale Anzahl der Tage für eine kostenlose Stornierung vor dem Check-In"
 
 #~ msgid "Allowed Method"
 #~ msgstr "Erlaubte Methode"

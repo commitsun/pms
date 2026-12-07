@@ -19,13 +19,18 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 ##############################################################################
+from . import test_pms_pricelist_occupancy
 from . import test_pms_reservation
 from . import test_pms_pricelist
 from . import test_pms_checkin_partner
 from . import test_pms_sale_channel
 from . import test_pms_folio
+from . import test_pms_availability_plan_inheritance
 from . import test_pms_availability_plan_rules
+from . import test_pms_inventory_rule
+from . import test_pms_wizard_massive_inventory_changes
 from . import test_pms_room_type
+from . import test_pms_room_type_price_derivation
 from . import test_pms_room_type_class
 from . import test_pms_board_service
 from . import test_pms_wizard_massive_changes
@@ -47,3 +52,4 @@ from . import test_pms_payment
 from . import test_res_partner
 from . import test_pms_property
 from . import test_view_check_pms_properties
+from . import test_account_move_line_property
