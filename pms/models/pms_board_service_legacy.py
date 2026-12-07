@@ -125,8 +125,7 @@ class ProductTemplate(models.Model):
     )
     board_room_type_ids = fields.Many2many(
         string="Offered in Room Types",
-        help="Room types a migrated board service is offered in. "
-        "Empty for all of them",
+        help="Room types a migrated board service is offered in. Empty for all of them",
         comodel_name="pms.room.type",
         relation="product_template_board_room_type_rel",
         column1="product_tmpl_id",
@@ -240,7 +239,11 @@ class ProductPricelist(models.Model):
         if consumption_date:
             weekday = fields.Date.to_date(consumption_date).weekday()
             domain.extend(
-                ["|", ("has_weekdays", "=", False), (WEEKDAY_FIELDS[weekday], "=", True)]
+                [
+                    "|",
+                    ("has_weekdays", "=", False),
+                    (WEEKDAY_FIELDS[weekday], "=", True),
+                ]
             )
         return domain
 
@@ -282,16 +285,22 @@ class PmsService(models.Model):
 class PmsReservation(models.Model):
     _inherit = "pms.reservation"
 
-    @api.depends("pricelist_id", "pms_property_id", "checkin", "checkout", "room_type_id")
+    @api.depends(
+        "pricelist_id", "pms_property_id", "checkin", "checkout", "room_type_id"
+    )
     def _compute_allowed_board_service_ids(self):
         result = super()._compute_allowed_board_service_ids()
         for reservation in self:
-            if not reservation.allowed_board_service_ids:
+            allowed = reservation.allowed_board_service_ids
+            if not allowed:
                 continue
-            reservation.allowed_board_service_ids = (
-                reservation.allowed_board_service_ids.filtered(
-                    lambda board, rt=reservation.room_type_id: not board.board_room_type_ids
-                    or rt in board.board_room_type_ids
+            # A reservation being edited (onchange, new()) holds new versions
+            # of its records: compare the records they come from.
+            room_type = reservation.room_type_id._origin
+            reservation.allowed_board_service_ids = allowed.filtered(
+                lambda board, rt=room_type: (
+                    not board._origin.board_room_type_ids
+                    or rt in board._origin.board_room_type_ids
                 )
             )
         return result
