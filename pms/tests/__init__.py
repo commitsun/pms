@@ -53,3 +53,5 @@ from . import test_res_partner
 from . import test_pms_property
 from . import test_view_check_pms_properties
 from . import test_account_move_line_property
+from . import test_pms_availability_plan_inventory
+from . import test_pms_board_service_legacy
