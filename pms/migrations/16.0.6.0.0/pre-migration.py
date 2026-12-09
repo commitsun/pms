@@ -11,6 +11,7 @@ onto the FIRST of them, which keeps its id, its creation date and anything
 pointing at it, and the rest are deleted. Nothing is lost in the process: a
 run of nights with no restriction at all survives as a range that says so.
 """
+
 import logging
 
 from openupgradelib import openupgrade

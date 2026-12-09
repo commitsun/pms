@@ -17,7 +17,7 @@ class ResCompany(models.Model):
     url_advert = fields.Char(help="Url to identify the ad")
 
     privacy_policy = fields.Html(
-        help="Authorization by the user for the" "manage of their personal data",
+        help="Authorization by the user for themanage of their personal data",
     )
 
     check_min_partner_data_invoice = fields.Boolean(

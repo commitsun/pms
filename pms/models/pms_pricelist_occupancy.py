@@ -67,7 +67,7 @@ class PmsPricelistOccupancy(models.Model):
         (
             "pricelist_room_type_uniq",
             "unique(pricelist_id, room_type_id)",
-            "A room type can only have one occupancy configuration per " "pricelist.",
+            "A room type can only have one occupancy configuration per pricelist.",
         )
     ]
 

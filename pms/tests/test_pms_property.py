@@ -19,8 +19,9 @@ class TestPmsPropertyHours(TestPms):
         """
         for hour in INVALID_HOURS:
             for field in ("default_arrival_hour", "default_departure_hour"):
-                with self.subTest(hour=hour, field=field), self.assertRaises(
-                    ValidationError
+                with (
+                    self.subTest(hour=hour, field=field),
+                    self.assertRaises(ValidationError),
                 ):
                     self.env["pms.property"].create(
                         {

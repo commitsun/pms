@@ -275,17 +275,20 @@ class TestBoardService(TestPms):
         """
         Room Only can't be deleted, have variants or stop being a board service.
         """
-        with self.assertRaisesRegex(
-            UserError, "can't be deleted"
-        ), self.env.cr.savepoint():
+        with (
+            self.assertRaisesRegex(UserError, "can't be deleted"),
+            self.env.cr.savepoint(),
+        ):
             self.board_service_room_only.unlink()
-        with self.assertRaisesRegex(
-            ValidationError, "must be a board service"
-        ), self.env.cr.savepoint():
+        with (
+            self.assertRaisesRegex(ValidationError, "must be a board service"),
+            self.env.cr.savepoint(),
+        ):
             self.board_service_room_only.is_board_service = False
-        with self.assertRaisesRegex(
-            ValidationError, "can't have variants"
-        ), self.env.cr.savepoint():
+        with (
+            self.assertRaisesRegex(ValidationError, "can't have variants"),
+            self.env.cr.savepoint(),
+        ):
             self.board_service_room_only.attribute_line_ids = [
                 (
                     0,
@@ -335,9 +338,10 @@ class TestBoardService(TestPms):
         A pricelist that doesn't sell Room Only must say which board service
         its reservations include.
         """
-        with self.assertRaisesRegex(
-            ValidationError, "needs a default"
-        ), self.env.cr.savepoint():
+        with (
+            self.assertRaisesRegex(ValidationError, "needs a default"),
+            self.env.cr.savepoint(),
+        ):
             self.pricelist1.board_service_ids = [(6, 0, self.breakfast.ids)]
         self.pricelist1.write(
             {

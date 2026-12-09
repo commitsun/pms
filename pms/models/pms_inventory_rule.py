@@ -150,8 +150,7 @@ class PmsInventoryRule(models.Model):
         (
             "max_avail_not_below_no_limit",
             "CHECK (max_avail >= -1)",
-            "Max. availability cannot be lower than -1, "
-            "which already means no limit!",
+            "Max. availability cannot be lower than -1, which already means no limit!",
         ),
         (
             "scope_exclusive",

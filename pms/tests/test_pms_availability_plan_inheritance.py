@@ -5,6 +5,7 @@
 The child carries only the nights it changes; for the rest the parent's rules
 apply, and so on up the chain.
 """
+
 import datetime
 
 from odoo.exceptions import ValidationError

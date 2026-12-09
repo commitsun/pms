@@ -5,6 +5,7 @@
 Shared by the models that express a period as one record, and by the writers
 that reach them holding a set of dates instead.
 """
+
 import datetime
 
 

@@ -21,22 +21,25 @@ PMS (Property Management System)
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fpms-lightgray.png?logo=github
-    :target: https://github.com/OCA/pms/tree/16.0/pms
+    :target: https://github.com/OCA/pms/tree/19.0/pms
     :alt: OCA/pms
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/pms-16-0/pms-16-0-pms
+    :target: https://translation.odoo-community.org/projects/pms-19-0/pms-19-0-pms
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/pms&target_branch=16.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/pms&target_branch=19.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-This module is an all-in-one property management system (PMS) focused on medium-sized properties
-for managing every aspect of your property's daily operations.
+This module is an all-in-one property management system (PMS) focused on
+medium-sized properties for managing every aspect of your property's
+daily operations.
 
-You can manage properties with multi-property and multi-company support, including your rooms inventory,
-reservations, check-in, daily reports, board services, rate and availability plans among other property functionalities.
+You can manage properties with multi-property and multi-company support,
+including your rooms inventory, reservations, check-in, daily reports,
+board services, rate and availability plans among other property
+functionalities.
 
 **Table of contents**
 
@@ -46,115 +49,127 @@ reservations, check-in, daily reports, board services, rate and availability pla
 Installation
 ============
 
-This module depends on modules ``base``, ``mail``, ``sale`` and ``multi_pms_properties``.
-Ensure yourself to have all them in your addons list.
+This module depends on modules ``base``, ``mail``, ``sale`` and
+``multi_pms_properties``. Ensure yourself to have all them in your
+addons list.
 
 Configuration
 =============
 
-You will find the hotel settings in PMS Management > Configuration > Properties > Your Property.
+You will find the hotel settings in PMS Management > Configuration >
+Properties > Your Property.
 
-This module required additional configuration for company, accounting, invoicing and user privileges.
+This module required additional configuration for company, accounting,
+invoicing and user privileges.
 
 Derived room type prices
-~~~~~~~~~~~~~~~~~~~~~~~~
+------------------------
 
-A room type can take its price from another one, e.g. a Superior room costing
-10 more than the Double one, so that the pricelists only need the prices of
-the latter. Set it in the *Derived Price* section of the room type:
+A room type can take its price from another one, e.g. a Superior room
+costing 10 more than the Double one, so that the pricelists only need
+the prices of the latter. Set it in the *Derived Price* section of the
+room type:
 
-* *Price Derived From*: the room type the price is taken from. It must be
-  available in all the properties of the room type, and it can take its price
-  from a third one in turn (e.g. Family = Superior + 20), up to ten levels.
-* *Price Variation Type* and *Price Variation*: a fixed amount, in the currency
-  of the pricelist, or a percentage of the base price. Negative values lower
-  it, and the price never goes below zero.
-* *Price Rounding*: the multiple the prices derived by a percentage are rounded
-  to, e.g. 1 for whole amounts. Zero rounds them to the currency.
-* *Derive in Pricelists*: the pricelists the price is derived in. Leave it
-  empty to derive it in all of them.
+- *Price Derived From*: the room type the price is taken from. It must
+  be available in all the properties of the room type, and it can take
+  its price from a third one in turn (e.g. Family = Superior + 20), up
+  to ten levels.
+- *Price Variation Type* and *Price Variation*: a fixed amount, in the
+  currency of the pricelist, or a percentage of the base price. Negative
+  values lower it, and the price never goes below zero.
+- *Price Rounding*: the multiple the prices derived by a percentage are
+  rounded to, e.g. 1 for whole amounts. Zero rounds them to the
+  currency.
+- *Derive in Pricelists*: the pricelists the price is derived in. Leave
+  it empty to derive it in all of them.
 
-Mind that a derived room type with no rule of its own in a pricelist it does
-not derive in gets its sales price there.
+Mind that a derived room type with no rule of its own in a pricelist it
+does not derive in gets its sales price there.
 
 Children and room capacity
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------
 
-By default children take no place in the room, so only the adults are checked
-against its capacity. Properties that want to count them can set the system
-parameter ``pms.children_occupy_capacity`` to ``True``, in Settings > Technical
-> System Parameters.
+By default children take no place in the room, so only the adults are
+checked against its capacity. Properties that want to count them can set
+the system parameter ``pms.children_occupy_capacity`` to ``True``, in
+Settings > Technical > System Parameters.
 
-Once it is on, children take the regular places of the room first and only
-overflow into its children places, the ones where only a child can sleep, such
-as child bunk beds. Adults never occupy those, so a room with free children
-places can still be full.
+Once it is on, children take the regular places of the room first and
+only overflow into its children places, the ones where only a child can
+sleep, such as child bunk beds. Adults never occupy those, so a room
+with free children places can still be full.
 
-Mind that turning it on refuses reservations that the property may have been
-taking until then.
+Mind that turning it on refuses reservations that the property may have
+been taking until then.
 
 Commercial inventory
-~~~~~~~~~~~~~~~~~~~~
+--------------------
 
-How many rooms of a type the property puts on sale is configured in
-PMS Management > Revenue Management > Inventory, and does not depend on the rate.
-Each rule covers a date range and applies to every night in it, either in general,
-through a sale channel or through an agency:
+How many rooms of a type the property puts on sale is configured in PMS
+Management > Revenue Management > Inventory, and does not depend on the
+rate. Each rule covers a date range and applies to every night in it,
+either in general, through a sale channel or through an agency:
 
-* ``Quota`` is an allowance: what is left to sell is the quota minus what the scope
-  already sold. Cancelling a reservation does **not** give it back, since the quota
-  was spent when it was sold.
-* ``Max. Availability`` is an exposure cap and is never consumed.
-* Use ``-1`` for no limit and ``0`` to close the scope.
+- ``Quota`` is an allowance: what is left to sell is the quota minus
+  what the scope already sold. Cancelling a reservation does **not**
+  give it back, since the quota was spent when it was sold.
+- ``Max. Availability`` is an exposure cap and is never consumed.
+- Use ``-1`` for no limit and ``0`` to close the scope.
 
-The effective limit is the **lowest** one across the scopes that apply, so a rule for
-a sale channel can only restrict further what the general rule allows. With no general
-rule for a night, the ``Default Quota`` and ``Default Max. Availability`` of the room
-type are used instead; the absence of a channel or agency rule adds no limit of its own.
+The effective limit is the **lowest** one across the scopes that apply,
+so a rule for a sale channel can only restrict further what the general
+rule allows. With no general rule for a night, the ``Default Quota`` and
+``Default Max. Availability`` of the room type are used instead; the
+absence of a channel or agency rule adds no limit of its own.
 
-Rules of the same scope may overlap on purpose, which is how a season is overridden for
-a shorter period: on the overlap, the rule modified last wins.
+Rules of the same scope may overlap on purpose, which is how a season is
+overridden for a shorter period: on the overlap, the rule modified last
+wins.
 
-Several properties, room types or days of the week can be configured at once from
-PMS Management > Revenue Management > Massive Inventory Changes. Repeating a massive
-change over the same period and scope rewrites the rule already there instead of adding
-another one on top of it.
+Several properties, room types or days of the week can be configured at
+once from PMS Management > Revenue Management > Massive Inventory
+Changes. Repeating a massive change over the same period and scope
+rewrites the rule already there instead of adding another one on top of
+it.
 
 Usage
 =====
 
-To use this module, please, read the complete user guide at `<roomdoo.com>`_.
+To use this module, please, read the complete user guide at
+`roomdoo.com <roomdoo.com>`__.
 
 Working with derived room type prices
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------------------
 
-The price of a room type is only derived from its base room type on the days
-a pricelist has no rule of its own for it:
+The price of a room type is only derived from its base room type on the
+days a pricelist has no rule of its own for it:
 
-* An item of the derived room type in the pricelist sets its price on its
-  dates: it overrides the derivation there, and the room type follows its base
-  again once the item is removed.
-* Rules on a product category or on all products cover the room type as well,
-  so they win over the derivation. Keep them out of the pricelists the room
-  types derive in.
-* The base room type is priced by the same pricelist, with its own rules or
-  derived in turn. With no rule at all, its sales price is the base.
-* Pricelists based on another one through category or global rules (e.g. a
-  channel rate 10% above the standard one) apply on top of the derived price.
-  When they hold rules for the base room type only, the derived room type has
-  no rule there either: its price is derived from the price of the base room
-  type in that pricelist, which may not be what you want (e.g. a breakfast
-  surcharge per guest of the base room type). Give those pricelists rules for
-  the derived room types too, or use category or global rules there instead.
-* The base price is computed for the date and the property of the stay only,
-  not for the guests: modules pricing by occupancy apply their rules to the
-  derived room type afterwards.
-* Prices already set on reservations do not follow later changes of the base
-  price: use *Update prices* on the reservation to recompute them.
-* Massive changes on pricelists leave the derived room types out of the price
-  changes when no room type is selected, so that they keep following their
-  base, except on the dates they have a price of their own, which is kept.
-  Select them explicitly to give them a price of their own.
+- An item of the derived room type in the pricelist sets its price on
+  its dates: it overrides the derivation there, and the room type
+  follows its base again once the item is removed.
+- Rules on a product category or on all products cover the room type as
+  well, so they win over the derivation. Keep them out of the pricelists
+  the room types derive in.
+- The base room type is priced by the same pricelist, with its own rules
+  or derived in turn. With no rule at all, its sales price is the base.
+- Pricelists based on another one through category or global rules (e.g.
+  a channel rate 10% above the standard one) apply on top of the derived
+  price. When they hold rules for the base room type only, the derived
+  room type has no rule there either: its price is derived from the
+  price of the base room type in that pricelist, which may not be what
+  you want (e.g. a breakfast surcharge per guest of the base room type).
+  Give those pricelists rules for the derived room types too, or use
+  category or global rules there instead.
+- The base price is computed for the date and the property of the stay
+  only, not for the guests: modules pricing by occupancy apply their
+  rules to the derived room type afterwards.
+- Prices already set on reservations do not follow later changes of the
+  base price: use *Update prices* on the reservation to recompute them.
+- Massive changes on pricelists leave the derived room types out of the
+  price changes when no room type is selected, so that they keep
+  following their base, except on the dates they have a price of their
+  own, which is kept. Select them explicitly to give them a price of
+  their own.
 
 Bug Tracker
 ===========
@@ -162,7 +177,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/pms/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/pms/issues/new?body=module:%20pms%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/pms/issues/new?body=module:%20pms%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -170,27 +185,29 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
 * Commit [Sun]
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* Alexandre Díaz
-* Pablo Quesada
-* Jose Luis Algara
-* `Commit [Sun] <https://www.commitsun.com>`:
+- Alexandre Díaz
+- Pablo Quesada
+- Jose Luis Algara
+- \`Commit [Sun]
+  <`https://www.commitsun.com\\>\\\` <https://www.commitsun.com\>\`>`__:
 
-  * Dario Lodeiros
-  * Eric Antones
-  * Sara Lago
-  * Brais Abeijon
-  * Miguel Padin
-* Omar Castiñeira <omar@comunitea.com>
+  - Dario Lodeiros
+  - Eric Antones
+  - Sara Lago
+  - Brais Abeijon
+  - Miguel Padin
+
+- Omar Castiñeira <omar@comunitea.com>
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
 This module is maintained by the OCA.
 
@@ -202,6 +219,6 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/pms <https://github.com/OCA/pms/tree/16.0/pms>`_ project on GitHub.
+This module is part of the `OCA/pms <https://github.com/OCA/pms/tree/19.0/pms>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.

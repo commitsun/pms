@@ -101,8 +101,8 @@
                     <div t-name="timeline-item">
                         <div>
                             Q <t t-esc="record.quota" /> / M <t
-                                t-esc="record.max_avail"
-                            />
+                            t-esc="record.max_avail"
+                        />
                         </div>
                     </div>
                 </templates>

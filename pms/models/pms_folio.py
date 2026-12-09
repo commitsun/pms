@@ -82,8 +82,7 @@ class PmsFolio(models.Model):
     )
     service_ids = fields.One2many(
         string="Services",
-        help="Services detail provide to customer and it will "
-        "include in main Invoice.",
+        help="Services detail provide to customer and it will include in main Invoice.",
         readonly=False,
         states={"done": [("readonly", True)]},
         comodel_name="pms.service",

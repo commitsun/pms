@@ -103,7 +103,7 @@ class PmsRoom(models.Model):
     )
     is_shared_room = fields.Boolean(
         string="Is a Shared Room",
-        help="allows you to reserve units " " smaller than the room itself (eg beds)",
+        help="allows you to reserve units  smaller than the room itself (eg beds)",
         compute="_compute_is_shared_room",
         readonly=False,
         store=True,

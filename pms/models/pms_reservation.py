@@ -166,7 +166,7 @@ class PmsReservation(models.Model):
     )
     is_origin_channel_check_visible = fields.Boolean(
         string="Check force update origin visible",
-        help="Technical field to make visible update " "origin channel check",
+        help="Technical field to make visible update origin channel check",
         store=True,
         readonly=False,
         compute="_compute_is_origin_channel_check_visible",
@@ -2056,9 +2056,9 @@ class PmsReservation(models.Model):
                     folio.sale_channel_origin_id
                     and "sale_channel_origin_id" not in vals
                 ):
-                    default_vals[
-                        "sale_channel_origin_id"
-                    ] = folio.sale_channel_origin_id.id
+                    default_vals["sale_channel_origin_id"] = (
+                        folio.sale_channel_origin_id.id
+                    )
                 vals.update(default_vals)
             elif (
                 "pms_property_id" in vals

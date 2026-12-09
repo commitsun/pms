@@ -12,6 +12,7 @@ Only nights from today on. The past is inert for availability and stays in the
 legacy columns the pre-migration set aside, which are also the material to
 roll back with.
 """
+
 import logging
 
 from openupgradelib import openupgrade

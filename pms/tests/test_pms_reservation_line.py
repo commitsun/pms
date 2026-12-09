@@ -250,7 +250,7 @@ class TestPmsReservationLines(TestPms):
         self.assertEqual(
             room.assignment_sequence,
             7,
-            "The assignment_sequence of a new room should default " "to its sequence",
+            "The assignment_sequence of a new room should default to its sequence",
         )
 
     @freeze_time("2000-12-01")

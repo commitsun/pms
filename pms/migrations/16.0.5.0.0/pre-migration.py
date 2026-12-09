@@ -14,6 +14,7 @@ version before the post-migration of any, so a database upgraded straight past
 16.0.6.0.0 has its rules collapsed into date ranges, and their ``date`` column
 set aside, by the time this version's post-migration runs.
 """
+
 import logging
 
 from openupgradelib import openupgrade

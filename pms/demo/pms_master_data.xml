@@ -245,5 +245,4 @@
         <field name="date_to" eval="DateTime.today() + timedelta(14)" />
         <field name="quota">0</field>
     </record>
-
 </odoo>

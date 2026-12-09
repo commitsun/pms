@@ -275,7 +275,7 @@ class TestPmsSharedRoom(TestPms):
                 checkout=tomorrow,
                 room_type_id=self.room_type_bed.id,
             ).free_room_ids.ids,
-            "room's bed should not be available " "because the entire room is reserved",
+            "room's bed should not be available because the entire room is reserved",
         )
 
     def test_not_avail_shared_room_with_one_bed_occupied(self):
@@ -311,8 +311,7 @@ class TestPmsSharedRoom(TestPms):
                 checkout=tomorrow,
                 room_type_id=self.room_type_bed.id,
             ).free_room_ids.ids,
-            "Entire Shared room should not be available "
-            "becouse it has a bed occupied",
+            "Entire Shared room should not be available becouse it has a bed occupied",
         )
 
     def test_avail_beds_with_one_bed_occupied(self):
@@ -468,7 +467,7 @@ class TestPmsSharedRoom(TestPms):
                 room_type_id=self.room_type_test.id,
             ).availability,
             1,
-            "The parent room avail dont update " "when cancel child room reservation",
+            "The parent room avail dont update when cancel child room reservation",
         )
 
     def check_bed_availability_released_when_canceling_parent_room_reservations(self):
@@ -505,5 +504,5 @@ class TestPmsSharedRoom(TestPms):
                 room_type_id=self.room_type_bed.id,
             ).availability,
             2,
-            "The child room avail dont update when " "cancel parent room reservation",
+            "The child room avail dont update when cancel parent room reservation",
         )

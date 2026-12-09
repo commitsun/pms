@@ -34,10 +34,16 @@ class TestViewCheckPmsProperties(common.TransactionCase):
     ]
 
     def test_views_validate_with_injected_property_domain(self):
-        with patch.object(
-            fields._Relational, "check_pms_properties", False, create=True
-        ), patch.object(
-            fields._Relational, "_description_domain", _description_domain, create=True
+        with (
+            patch.object(
+                fields._Relational, "check_pms_properties", False, create=True
+            ),
+            patch.object(
+                fields._Relational,
+                "_description_domain",
+                _description_domain,
+                create=True,
+            ),
         ):
             for xml_id in self.VIEWS:
                 with self.subTest(view=xml_id):

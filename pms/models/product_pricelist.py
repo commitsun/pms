@@ -224,10 +224,7 @@ class ProductPricelist(models.Model):
                 )
             if not default and room_only not in record.board_service_ids:
                 raise ValidationError(
-                    _(
-                        "%s doesn't sell Room Only, so it needs a "
-                        "default board service"
-                    )
+                    _("%s doesn't sell Room Only, so it needs a default board service")
                     % record.name
                 )
 

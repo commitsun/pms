@@ -2361,7 +2361,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         self.assertEqual(
             reservation.partner_name,
             "Guest Name",
-            "The reservation guest name was overwritten by the folio " "partner name",
+            "The reservation guest name was overwritten by the folio partner name",
         )
         self.assertEqual(
             reservation.partner_id,

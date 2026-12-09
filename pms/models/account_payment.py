@@ -137,7 +137,7 @@ class AccountPayment(models.Model):
                 if downpayment_invoices.state == "posted":
                     default_values_list = [
                         {
-                            "ref": _(f'Reversal of: {move.name + " - " + move.ref}'),
+                            "ref": _(f"Reversal of: {move.name + ' - ' + move.ref}"),
                         }
                         for move in downpayment_invoices
                     ]
