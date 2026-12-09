@@ -15,6 +15,12 @@ class TestPmsFolioInvoice(TestPms, AccountTestInvoicingCommon):
         super().setUpClass()
         user = cls.env["res.users"].browse(1)
         cls.env = cls.env(user=user)
+        # The generic chart applies fiscal positions by country (Domestic,
+        # Foreign Trade): the folio of a foreign guest would map its taxes,
+        # while its simplified invoice, to a partner with no country, would not
+        cls.env["account.fiscal.position"].search(
+            [("auto_apply", "=", True)]
+        ).auto_apply = False
         # create a room type availability
         cls.room_type_availability = cls.env["pms.availability.plan"].create(
             {"name": "Availability plan for TEST"}
@@ -112,7 +118,7 @@ class TestPmsFolioInvoice(TestPms, AccountTestInvoicingCommon):
             {
                 "name": "Property Based on Comapany Demo",
                 "company_id": self.env.ref("base.main_company").id,
-                "default_pricelist_id": self.env.ref("product.list0").id,
+                "default_pricelist_id": self.env.ref("pms.main_pms_pricelist").id,
             }
         )
         # create room type
@@ -405,15 +411,18 @@ class TestPmsFolioInvoice(TestPms, AccountTestInvoicingCommon):
         r1.folio_id._create_invoices()
         invoice = r1.folio_id.move_ids
         invoice.action_post()
-        self.env["account.move.reversal"].with_context(
-            active_model="account.move", active_ids=invoice.ids
-        ).create(
-            {
-                "move_ids": [(6, 0, invoice.ids)],
-                "refund_method": "cancel",
-                "journal_id": invoice.journal_id.id,
-            }
-        ).reverse_moves()
+        reversal = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create(
+                {
+                    "move_ids": [(6, 0, invoice.ids)],
+                    "journal_id": invoice.journal_id.id,
+                }
+            )
+        )
+        reversal.refund_moves()
+        reversal.new_move_ids.action_post()
 
         r1.action_cancel()
 

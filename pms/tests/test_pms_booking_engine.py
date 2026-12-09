@@ -97,8 +97,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         days = (checkout - checkin).days
         num_double_rooms = 4
         discounts = [
@@ -164,8 +164,8 @@ class TestPmsBookingEngine(TestPms):
 
         # ARRANGE
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         days = (checkout - checkin).days
 
         # num. rooms of type double to book
@@ -236,8 +236,8 @@ class TestPmsBookingEngine(TestPms):
     #     self.create_common_scenario()
 
     #     # checkin & checkout
-    #     checkin = fields.date.today()
-    #     checkout = fields.date.today() + datetime.timedelta(days=1)
+    #     checkin = fields.Date.today()
+    #     checkout = fields.Date.today() + datetime.timedelta(days=1)
     #     days = (checkout - checkin).days
 
     #     # set pricelist item for current day
@@ -314,8 +314,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         # create folio wizard with partner id => pricelist & start-end dates
         booking_engine = self.env["pms.booking.engine"].create(
@@ -360,8 +360,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         # create folio wizard with partner id => pricelist & start-end dates
         booking_engine = self.env["pms.booking.engine"].create(
@@ -409,8 +409,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         # create folio wizard with partner id => pricelist & start-end dates
         booking_engine = self.env["pms.booking.engine"].create(
@@ -466,8 +466,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         # create folio wizard with partner id => pricelist & start-end dates
         booking_engine = self.env["pms.booking.engine"].create(
@@ -539,8 +539,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         discount = 0.5
 
         # create folio wizard with partner id => pricelist & start-end dates
@@ -592,8 +592,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         self.env["pms.inventory.rule"].create(
             {
                 "quota": 1,
@@ -638,8 +638,8 @@ class TestPmsBookingEngine(TestPms):
         # ARRANGE
 
         # checkin & checkout
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         # AVAILABILITY PLAN CREATION
         self.availability_plan1 = self.env["pms.availability.plan"].create(
             {
@@ -652,8 +652,8 @@ class TestPmsBookingEngine(TestPms):
                 "min_stay": 3,
                 "room_type_id": self.test_room_type_double.id,
                 "availability_plan_id": self.availability_plan1.id,
-                "date_from": fields.date.today(),
-                "date_to": fields.date.today(),
+                "date_from": fields.Date.today(),
+                "date_to": fields.Date.today(),
                 "pms_property_id": self.pms_property1.id,
             }
         )
@@ -685,8 +685,8 @@ class TestPmsBookingEngine(TestPms):
         room, number of nights, board service included price and number of guests
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         self.board_service_test = self._create_board_service(
             "Test Board Service",
@@ -739,8 +739,8 @@ class TestPmsBookingEngine(TestPms):
         whether consumed after or before night
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         self.board_service_test = self._create_board_service(
             "Test Board Service",
@@ -796,8 +796,8 @@ class TestPmsBookingEngine(TestPms):
         self.create_pricelist_by_property_scenario()
         booking_engine = self.env["pms.booking.engine"].create(
             {
-                "start_date": fields.date.today(),
-                "end_date": fields.date.today() + datetime.timedelta(days=1),
+                "start_date": fields.Date.today(),
+                "end_date": fields.Date.today() + datetime.timedelta(days=1),
                 "partner_id": self.partner_pricelist_property1.id,
                 "pms_property_id": self.pms_property2.id,
                 "channel_type_id": self.sale_channel_direct1.id,
@@ -810,8 +810,8 @@ class TestPmsBookingEngine(TestPms):
         )
 
     def _test_adding_board_services_are_saved_on_lines(self):
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         booking_engine = self.env["pms.booking.engine"].create(
             {

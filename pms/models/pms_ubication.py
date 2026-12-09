@@ -1,6 +1,6 @@
 # Copyright 2017  Dario Lodeiros
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -16,7 +16,7 @@ class PmsUbication(models.Model):
         translate=True,
     )
     sequence = fields.Integer(
-        help="Field used to change the position of the ubications in tree view."
+        help="Field used to change the position of the ubications in list view."
         "Changing the position changes the sequence",
     )
     pms_property_ids = fields.Many2many(
@@ -46,4 +46,4 @@ class PmsUbication(models.Model):
         for rec in self:
             if rec.pms_property_ids and rec.pms_room_ids:
                 if rec.pms_room_ids.pms_property_id not in rec.pms_property_ids:
-                    raise ValidationError(_("Property not allowed"))
+                    raise ValidationError(self.env._("Property not allowed"))

@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 BOARD_GUEST_TYPES = [
@@ -47,7 +47,7 @@ class ProductProduct(models.Model):
             if room_type:
                 if len(room_type) > 1:
                     raise ValidationError(
-                        _("More than one room found for the same product")
+                        self.env._("More than one room found for the same product")
                     )
                 rec.room_type_id = room_type
             else:

@@ -5,9 +5,8 @@ from math import ceil
 
 import babel.dates
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.osv import expression
 from odoo.tools import float_compare
 from odoo.tools.misc import get_lang
 
@@ -15,6 +14,7 @@ from odoo.tools.misc import get_lang
 class FolioSaleLine(models.Model):
     _name = "folio.sale.line"
     _description = "Folio Sale Line"
+    _rec_names_search = ["name", "folio_id.name"]
     _order = (
         "folio_id, sequence, reservation_order desc, service_order, name, date_order"
     )
@@ -189,7 +189,7 @@ class FolioSaleLine(models.Model):
         help="",
         readonly=False,
         store=True,
-        digits="Product Unit of Measure",
+        digits="Product Unit",
         compute="_compute_product_uom_qty",
     )
     product_uom = fields.Many2one(
@@ -197,13 +197,11 @@ class FolioSaleLine(models.Model):
         help="",
         comodel_name="uom.uom",
         index=True,
-        domain="[('category_id', '=', product_uom_category_id)]",
+        domain="[('id', 'in', allowed_uom_ids)]",
     )
-    product_uom_category_id = fields.Many2one(
-        string="Unit of Measure Category",
-        help="",
-        readonly=True,
-        related="product_id.uom_id.category_id",
+    allowed_uom_ids = fields.Many2many(
+        comodel_name="uom.uom",
+        compute="_compute_allowed_uom_ids",
     )
     product_uom_readonly = fields.Boolean(
         string="", help="", compute="_compute_product_uom_readonly"
@@ -215,7 +213,7 @@ class FolioSaleLine(models.Model):
         "Otherwise, the quantity delivered is used.",
         readonly=True,
         store=True,
-        digits="Product Unit of Measure",
+        digits="Product Unit",
         compute="_compute_get_to_invoice_qty",
     )
     qty_invoiced = fields.Float(
@@ -223,7 +221,7 @@ class FolioSaleLine(models.Model):
         help="It is the amount invoiced when an invoice is issued",
         readonly=True,
         store=True,
-        digits="Product Unit of Measure",
+        digits="Product Unit",
         compute="_compute_get_invoice_qty",
         compute_sudo=True,
     )
@@ -417,6 +415,11 @@ class FolioSaleLine(models.Model):
             elif not line.product_uom_qty:
                 line.product_uom_qty = False
 
+    @api.depends("product_id", "product_id.uom_id", "product_id.uom_ids")
+    def _compute_allowed_uom_ids(self):
+        for line in self:
+            line.allowed_uom_ids = line.product_id.uom_id | line.product_id.uom_ids
+
     @api.depends("state")
     def _compute_product_uom_readonly(self):
         for line in self:
@@ -553,9 +556,7 @@ class FolioSaleLine(models.Model):
         Compute the invoice status of a SO line:
         Its if compute based on reservations/services associated status
         """
-        precision = self.env["decimal.precision"].precision_get(
-            "Product Unit of Measure"
-        )
+        precision = self.env["decimal.precision"].precision_get("Product Unit")
         for line in self:
             if line.state == "draft" or line.price_total == 0.0:
                 line.invoice_status = "no"
@@ -617,10 +618,8 @@ class FolioSaleLine(models.Model):
             )
             if self.env.context.get(
                 "import_file", False
-            ) and not self.env.user.user_has_groups("account.group_account_manager"):
-                line.tax_ids.invalidate_cache(
-                    ["invoice_repartition_line_ids"], [line.tax_ids.id]
-                )
+            ) and not self.env.user.has_group("account.group_account_manager"):
+                line.tax_ids.invalidate_recordset(["invoice_repartition_line_ids"])
 
     @api.depends("reservation_id.tax_ids", "service_id.tax_ids")
     def _compute_tax_ids(self):
@@ -779,30 +778,13 @@ class FolioSaleLine(models.Model):
     #                 product_uom IS NULL AND customer_lead = 0))",
     #         "Forbidden values on non-accountable sale order line"),
     # ]
-    @api.model
-    def _name_search(
-        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
-    ):
-        if operator in ("ilike", "like", "=", "=like", "=ilike"):
-            args = expression.AND(
-                [
-                    args or [],
-                    ["|", ("folio_id.name", operator, name), ("name", operator, name)],
-                ]
-            )
-        return super()._name_search(
-            name, args=args, operator=operator, limit=limit, name_get_uid=name_get_uid
-        )
-
-    def name_get(self):
-        result = []
+    @api.depends("folio_id.name", "name", "product_id.name")
+    def _compute_display_name(self):
         for so_line in self.sudo():
-            name = "{} - {}".format(
+            so_line.display_name = "{} - {}".format(
                 so_line.folio_id.name,
                 so_line.name and so_line.name.split("\n")[0] or so_line.product_id.name,
             )
-            result.append((so_line.id, name))
-        return result
 
     @api.model
     def generate_folio_sale_name(
@@ -877,11 +859,15 @@ class FolioSaleLine(models.Model):
         folios = self.mapped("folio_id")
         for order in folios:
             order_lines = self.filtered(lambda x, o=order: x.folio_id == o)
-            msg = "<b>" + _("The ordered quantity has been updated.") + "</b><ul>"
+            msg = (
+                "<b>"
+                + self.env._("The ordered quantity has been updated.")
+                + "</b><ul>"
+            )
             for line in order_lines:
                 msg += "<li> %s: <br/>" % line.product_id.display_name
                 msg += (
-                    _(
+                    self.env._(
                         "Ordered Quantity: %(old_qty)s -> %(new_qty)s",
                         old_qty=line.product_uom_qty,
                         new_qty=values["product_uom_qty"],
@@ -890,7 +876,7 @@ class FolioSaleLine(models.Model):
                 )
                 # if line.product_id.type in ('consu', 'product'):
                 #     msg += _("Delivered Quantity: %s", line.qty_delivered) + "<br/>"
-                msg += _("Invoiced Quantity: %s", line.qty_invoiced) + "<br/>"
+                msg += self.env._("Invoiced Quantity: %s", line.qty_invoiced) + "<br/>"
             msg += "</ul>"
             order.message_post(body=msg)
 
@@ -921,7 +907,7 @@ class FolioSaleLine(models.Model):
                     line.qty_invoiced > values["product_uom_qty"] for line in self
                 ):
                     raise UserError(
-                        _(
+                        self.env._(
                             """You cannot reduce the invoiced quantity below
                             the quantity already invoiced."""
                         )
@@ -940,7 +926,7 @@ class FolioSaleLine(models.Model):
                     )
                 ):
                     raise UserError(
-                        _(
+                        self.env._(
                             """It is forbidden to modify the following fields
                             in a locked folio (fields already invoiced):\n%s"""
                         )
@@ -953,7 +939,7 @@ class FolioSaleLine(models.Model):
                     for line in self:
                         if line.qty_invoiced > values["product_uom_qty"]:
                             raise UserError(
-                                _(
+                                self.env._(
                                     "This quantity was already invoiced."
                                     " You must reduce the invoiced quantity first."
                                 )
@@ -1053,74 +1039,12 @@ class FolioSaleLine(models.Model):
                     moves.flush_recordset()
                 else:
                     raise UserError(
-                        _(
+                        self.env._(
                             "You cannot delete a sale order line once a "
                             "invoice has been created from it."
                         )
                     )
         return super().unlink()
-
-    def _get_real_price_currency(self, product, rule_id, qty, uom, pricelist_id):
-        """Retrieve the price before applying the pricelist
-        :param obj product: object of current product record
-        :parem float qty: total quentity of product
-        :param tuple price_and_rule: tuple(price, suitable_rule)
-            coming from pricelist computation
-        :param obj uom: unit of measure of current folio line
-        :param integer pricelist_id: pricelist id of folio"""
-        PricelistItem = self.env["product.pricelist.item"]
-        field_name = "lst_price"
-        currency_id = None
-        product_currency = product.currency_id
-        if rule_id:
-            pricelist_item = PricelistItem.browse(rule_id)
-            if pricelist_item.pricelist_id.discount_policy == "without_discount":
-                while (
-                    pricelist_item.base == "pricelist"
-                    and pricelist_item.base_pricelist_id
-                    and pricelist_item.base_pricelist_id.discount_policy
-                    == "without_discount"
-                ):
-                    price, rule_id = pricelist_item.base_pricelist_id.with_context(
-                        uom=uom.id
-                    ).get_product_price_rule(product, qty, self.folio_id.partner_id)
-                    pricelist_item = PricelistItem.browse(rule_id)
-
-            if pricelist_item.base == "standard_price":
-                field_name = "standard_price"
-                product_currency = product.cost_currency_id
-            elif (
-                pricelist_item.base == "pricelist" and pricelist_item.base_pricelist_id
-            ):
-                field_name = "lst_price"
-                product = product.with_context(
-                    pricelist=pricelist_item.base_pricelist_id.id
-                )
-                product_currency = pricelist_item.base_pricelist_id.currency_id
-            currency_id = pricelist_item.pricelist_id.currency_id
-
-        if not currency_id:
-            currency_id = product_currency
-            cur_factor = 1.0
-        else:
-            if currency_id.id == product_currency.id:
-                cur_factor = 1.0
-            else:
-                cur_factor = currency_id._get_conversion_rate(
-                    product_currency,
-                    currency_id,
-                    self.company_id or self.env.company,
-                    self.folio_id.date_order or fields.Date.today(),
-                )
-
-        product_uom = self.env.context.get("uom") or product.uom_id.id
-        if uom and uom.id != product_uom:
-            # the unit price is in a different uom
-            uom_factor = uom._compute_price(1.0, product.uom_id)
-        else:
-            uom_factor = 1.0
-
-        return product[field_name] * uom_factor * cur_factor, currency_id
 
     def _get_protected_fields(self):
         return [

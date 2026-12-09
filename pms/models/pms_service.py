@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytz
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from .product_product import BOARD_GUEST_TYPES
 
@@ -14,6 +14,7 @@ from .product_product import BOARD_GUEST_TYPES
 class PmsService(models.Model):
     _name = "pms.service"
     _description = "Services and its charges"
+    _rec_names_search = ["name", "reservation_id.name"]
     _check_pms_properties_auto = True
 
     name = fields.Char(
@@ -198,7 +199,6 @@ class PmsService(models.Model):
         help="Discount of total price",
         readonly=False,
         store=True,
-        digits=("Discount"),
         compute="_compute_discount",
         inverse="_inverse_discount",
     )
@@ -314,25 +314,19 @@ class PmsService(models.Model):
     def _compute_name(self):
         self.name = False
         for service in self.filtered("product_id"):
-            product = service.product_id.with_context(
-                lang=service.folio_id.partner_id.lang
+            lang = (
+                service.folio_id.partner_id.lang
                 if service.folio_id.partner_id
-                else self.env.context.get("lang", "es_ES"),
+                else self.env.context.get("lang", "es_ES")
+            )
+            if lang and not self.env["res.lang"]._get_data(code=lang):
+                # A language not installed falls back to the default one
+                lang = False
+            product = service.product_id.with_context(
+                lang=lang,
                 partner=service.folio_id.partner_id.id,
             )
-            title = False
-            message = False
-            warning = {}
-            if product.sale_line_warn != "no-message":
-                title = _("Warning for %s") % product.name
-                message = product.sale_line_warn_msg
-                warning["title"] = title
-                warning["message"] = message
-                result = {"warning": warning}
-                if product.sale_line_warn == "block":
-                    self.product_id = False
-                    return result
-            name = product.name_get()[0][1]
+            name = product.display_name
             if product.description_sale:
                 name += "\n" + product.description_sale
             service.name = name
@@ -520,15 +514,14 @@ class PmsService(models.Model):
             else:
                 record.is_cancel_penalty = False
 
-    def name_get(self):
-        result = []
+    @api.depends("name", "reservation_id.name")
+    def _compute_display_name(self):
         for rec in self:
             name = []
             name.append(f"{rec.name}")
             if rec.reservation_id.name:
                 name.append(f"{rec.reservation_id.name}")
-            result.append((rec.id, ", ".join(name)))
-        return result
+            rec.display_name = ", ".join(name)
 
     @api.model
     def _default_reservation_id(self):
@@ -546,19 +539,6 @@ class PmsService(models.Model):
         action["res_id"] = self.id
         action["target"] = "new"
         return action
-
-    # ORM Overrides
-    @api.model
-    def name_search(self, name="", args=None, operator="ilike", limit=100):
-        if args is None:
-            args = []
-        if not (name == "" and operator == "ilike"):
-            args += [
-                "|",
-                ("reservation_id.name", operator, name),
-                ("name", operator, name),
-            ]
-        return super().name_search(name="", args=args, operator="ilike", limit=limit)
 
     def _get_display_price(self, product):
         folio = self.folio_id

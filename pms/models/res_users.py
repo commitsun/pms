@@ -1,6 +1,6 @@
 # Copyright 2019 Pablo Quesada
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -44,7 +44,9 @@ class ResUsers(models.Model):
             for user in self
         ):
             raise ValidationError(
-                _("The chosen property is not in the allowed properties for this user")
+                self.env._(
+                    "The chosen property is not in the allowed properties for this user"
+                )
             )
 
     @api.constrains("pms_property_ids", "company_id")
@@ -53,7 +55,9 @@ class ResUsers(models.Model):
             for pms_property in record.pms_property_ids:
                 if pms_property.company_id not in record.company_ids:
                     raise ValidationError(
-                        _("Some properties do not belong to the allowed companies")
+                        self.env._(
+                            "Some properties do not belong to the allowed companies"
+                        )
                     )
 
     # Inherit Create and Write method to set context avoid_document_restriction

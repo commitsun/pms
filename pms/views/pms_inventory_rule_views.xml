@@ -4,7 +4,7 @@
         <field name="name">pms.inventory.rule.tree</field>
         <field name="model">pms.inventory.rule</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 name="Inventory rules"
                 editable="bottom"
                 multi_edit="1"
@@ -20,7 +20,7 @@
                 <field name="quota" />
                 <field name="max_avail" />
                 <field name="active" optional="hide" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="pms_inventory_rule_view_form" model="ir.ui.view">
@@ -44,14 +44,11 @@
                         </group>
                     </group>
                     <group string="Scope">
-                        <field
-                            name="sale_channel_id"
-                            attrs="{'invisible': [('agency_id', '!=', False)]}"
-                        />
+                        <field name="sale_channel_id" invisible="agency_id" />
                         <field
                             name="agency_id"
                             options="{'no_create': True}"
-                            attrs="{'invisible': [('sale_channel_id', '!=', False)]}"
+                            invisible="sale_channel_id"
                         />
                         <div colspan="2" class="text-muted">
                             Leave both empty for a general rule. A rule cannot be
@@ -144,7 +141,7 @@
                     string="Closed"
                     domain="['|', ('quota', '=', 0), ('max_avail', '=', 0)]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         name="group_by_pms_property_id"
                         string="Property"
@@ -173,7 +170,7 @@
         <field name="name">Inventory</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">pms.inventory.rule</field>
-        <field name="view_mode">tree,timeline,form</field>
+        <field name="view_mode">list,timeline,form</field>
         <field name="context">{'search_default_future': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create an inventory rule</p>

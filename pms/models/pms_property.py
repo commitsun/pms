@@ -8,10 +8,10 @@ import re
 
 import pytz
 
-from odoo import _, api, fields, models, modules
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.osv import expression
-from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
+from odoo.fields import Domain
+from odoo.tools import DEFAULT_SERVER_DATE_FORMAT, file_open
 
 from odoo.addons.base.models.res_partner import _tz_get
 
@@ -19,9 +19,7 @@ HOUR_STR_PATTERN = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
 def get_default_logo():
-    with open(
-        modules.get_module_resource("pms", "static/img", "property_logo.png"), "rb"
-    ) as f:
+    with file_open("pms/static/img/property_logo.png", "rb") as f:
         return base64.b64encode(f.read())
 
 
@@ -78,7 +76,7 @@ class PmsProperty(models.Model):
         required=True,
         index=True,
         domain="[('is_pms_available', '=', True)]",
-        default=lambda self: self.env.ref("product.list0").id,
+        default=lambda self: self.env.ref("pms.main_pms_pricelist").id,
     )
     default_arrival_hour = fields.Char(
         string="Arrival Hour", help="HH:mm Format", default="14:00", required=True
@@ -246,8 +244,8 @@ class PmsProperty(models.Model):
         "agency_id",
     )
     def _compute_free_room_ids(self):
-        checkin = self._context["checkin"]
-        checkout = self._context["checkout"]
+        checkin = self.env.context["checkin"]
+        checkout = self.env.context["checkout"]
 
         if isinstance(checkin, str):
             checkin = datetime.datetime.strptime(
@@ -262,12 +260,12 @@ class PmsProperty(models.Model):
             current_lines = [current_lines]
         pricelist_id = self.env.context.get("pricelist_id", False)
         room_type_id = self.env.context.get("room_type_id", False)
-        class_id = self._context.get("class_id", False)
-        real_avail = self._context.get("real_avail", False)
-        overnight_rooms = self._context.get("overnight_rooms", False)
-        capacity = self._context.get("capacity", False)
-        sale_channel_id = self._context.get("sale_channel_id", False)
-        agency_id = self._context.get("agency_id", False)
+        class_id = self.env.context.get("class_id", False)
+        real_avail = self.env.context.get("real_avail", False)
+        overnight_rooms = self.env.context.get("overnight_rooms", False)
+        capacity = self.env.context.get("capacity", False)
+        sale_channel_id = self.env.context.get("sale_channel_id", False)
+        agency_id = self.env.context.get("agency_id", False)
         for pms_property in self:
             free_rooms = pms_property.get_real_free_rooms(
                 checkin, checkout, current_lines
@@ -442,8 +440,8 @@ class PmsProperty(models.Model):
     )
     def _compute_availability(self):
         for record in self:
-            checkin = self._context["checkin"]
-            checkout = self._context["checkout"]
+            checkin = self.env.context["checkin"]
+            checkout = self.env.context["checkout"]
             if isinstance(checkin, str):
                 checkin = datetime.datetime.strptime(
                     checkin, DEFAULT_SERVER_DATE_FORMAT
@@ -455,12 +453,12 @@ class PmsProperty(models.Model):
             room_type_id = self.env.context.get("room_type_id", False)
             pricelist_id = self.env.context.get("pricelist_id", False)
             current_lines = self.env.context.get("current_lines", [])
-            class_id = self._context.get("class_id", False)
-            real_avail = self._context.get("real_avail", False)
-            overnight_rooms = self._context.get("overnight_rooms", False)
-            capacity = self._context.get("capacity", False)
-            sale_channel_id = self._context.get("sale_channel_id", False)
-            agency_id = self._context.get("agency_id", False)
+            class_id = self.env.context.get("class_id", False)
+            real_avail = self.env.context.get("real_avail", False)
+            overnight_rooms = self.env.context.get("overnight_rooms", False)
+            capacity = self.env.context.get("capacity", False)
+            sale_channel_id = self.env.context.get("sale_channel_id", False)
+            agency_id = self.env.context.get("agency_id", False)
             pms_property = record.with_context(
                 checkin=checkin,
                 checkout=checkout,
@@ -574,7 +572,7 @@ class PmsProperty(models.Model):
                 )
                 if duplicated:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Alreay exist other property "
                             "with this ref: %(name)s (%(ref)s)",
                             name=duplicated.name,
@@ -594,7 +592,7 @@ class PmsProperty(models.Model):
                 )
                 if duplicated:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Alreay exist other property "
                             "with this code: %(name)s (%(code)s)",
                             name=duplicated.name,
@@ -607,7 +605,7 @@ class PmsProperty(models.Model):
         for record in self:
             if not self.is_valid_hour_str(record.default_arrival_hour):
                 raise ValidationError(
-                    _("Format Arrival Hour (HH:MM) Error: %s")
+                    self.env._("Format Arrival Hour (HH:MM) Error: %s")
                     % record.default_arrival_hour
                 )
 
@@ -616,7 +614,7 @@ class PmsProperty(models.Model):
         for record in self:
             if not self.is_valid_hour_str(record.default_departure_hour):
                 raise ValidationError(
-                    _("Format Departure Hour (HH:MM) Error: %s")
+                    self.env._("Format Departure Hour (HH:MM) Error: %s")
                     % record.default_departure_hour
                 )
 
@@ -634,7 +632,9 @@ class PmsProperty(models.Model):
     def hour_str_to_time(self, hour_str):
         """Return the "HH:MM" hour_str as a datetime.time."""
         if not self.is_valid_hour_str(hour_str):
-            raise ValidationError(_("Format Hour (HH:MM) Error: %s") % hour_str)
+            raise ValidationError(
+                self.env._("Format Hour (HH:MM) Error: %s") % hour_str
+            )
         hour, minute = hour_str.split(":")
         return datetime.time(int(hour), int(minute))
 
@@ -806,8 +806,8 @@ class PmsProperty(models.Model):
                             ("pms_property_id", "=", pms_property.id),
                             ("room_type_id", "=", room_type.id),
                             ("availability_plan_id", "=", availability_plan.id),
-                            ("date_from", "=", fields.date.today()),
-                            ("date_to", "=", fields.date.today()),
+                            ("date_from", "=", fields.Date.today()),
+                            ("date_to", "=", fields.Date.today()),
                         ]
                     )
                     if not rule:
@@ -816,8 +816,8 @@ class PmsProperty(models.Model):
                                 "pms_property_id": pms_property.id,
                                 "room_type_id": room_type.id,
                                 "availability_plan_id": availability_plan.id,
-                                "date_from": fields.date.today(),
-                                "date_to": fields.date.today(),
+                                "date_from": fields.Date.today(),
+                                "date_to": fields.Date.today(),
                                 "closed": True,
                             }
                         )
@@ -834,7 +834,9 @@ class PmsProperty(models.Model):
         for pms_property in self.filtered("journal_normal_invoice_id"):
             if pms_property.journal_normal_invoice_id.is_simplified_invoice:
                 raise ValidationError(
-                    _("Journal %s is not allowed to be used for normal invoices")
+                    self.env._(
+                        "Journal %s is not allowed to be used for normal invoices"
+                    )
                     % pms_property.journal_normal_invoice_id.name
                 )
 
@@ -899,16 +901,16 @@ class PmsProperty(models.Model):
                 ("date", "<=", end_date),
             ]
         )
-        group_adr = self.env["pms.reservation.line"].read_group(
+        group_adr = self.env["pms.reservation.line"]._read_group(
             domain,
-            ["price:avg"],
             ["date:day"],
+            ["price:avg"],
         )
         if not len(group_adr):
             return 0
         adr = 0
-        for day_adr in group_adr:
-            adr += day_adr["price"]
+        for _day, day_adr in group_adr:
+            adr += day_adr
 
         return round(adr / len(group_adr), 2)
 
@@ -930,15 +932,15 @@ class PmsProperty(models.Model):
                 ("date", "<=", end_date),
             ]
         )
-        price_domain = expression.AND(
+        price_domain = Domain.AND(
             [domain, [("reservation_id.reservation_type", "=", "normal")]]
         )
-        sum_group_price = self.env["pms.reservation.line"].read_group(
+        [(sum_price,)] = self.env["pms.reservation.line"]._read_group(
             price_domain,
-            ["price"],
             [],
+            ["price:sum"],
         )
-        not_allowed_rooms_domain = expression.AND(
+        not_allowed_rooms_domain = Domain.AND(
             [
                 domain,
                 [("reservation_id.reservation_type", "!=", "normal")],
@@ -950,42 +952,33 @@ class PmsProperty(models.Model):
         date_range_days = (end_date - start_date).days + 1
         count_total_room_days = len(self.room_ids) * date_range_days
         count_available_room_days = count_total_room_days - count_room_days_not_allowed
-        if not sum_group_price[0]["price"]:
+        if not sum_price:
             return 0
-        revpar = round(sum_group_price[0]["price"] / count_available_room_days, 2)
+        revpar = round(sum_price / count_available_room_days, 2)
         return revpar
 
     @api.model
-    def _name_search(
-        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
-    ):
-        args = args or []
-        domain = []
-        if name:
-            domain = [
-                "|",
-                "|",
-                ("ref", "=ilike", name.split(" ")[0] + "%"),
-                ("pms_property_code", "=ilike", name.split(" ")[0] + "%"),
-                ("name", operator, name),
-            ]
-            if operator in expression.NEGATIVE_TERM_OPERATORS:
-                domain = ["&", "!"] + domain[1:]
-        return self._search(
-            expression.AND([domain, args]), limit=limit, access_rights_uid=name_get_uid
+    def _search_display_name(self, operator, value):
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        if not value or not isinstance(value, str):
+            return super()._search_display_name(operator, value)
+        code = value.split(" ")[0] + "%"
+        return (
+            Domain("ref", "=ilike", code)
+            | Domain("pms_property_code", "=ilike", code)
+            | Domain("name", operator, value)
         )
 
-    def name_get(self):
-        result = []
+    @api.depends("name", "pms_property_code")
+    @api.depends_context("only_code", "only_name")
+    def _compute_display_name(self):
         for record in self:
             if self.env.context.get("only_code", False) and record.pms_property_code:
-                result.append((record.id, record.pms_property_code))
+                record.display_name = record.pms_property_code
             elif (
                 self.env.context.get("only_name", False) or not record.pms_property_code
             ):
-                result.append((record.id, record.name))
+                record.display_name = record.name
             else:
-                result.append(
-                    (record.id, "[" + record.pms_property_code + "] " + record.name)
-                )
-        return result
+                record.display_name = f"[{record.pms_property_code}] {record.name}"

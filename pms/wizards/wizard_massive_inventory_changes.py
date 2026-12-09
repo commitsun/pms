@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 WEEK_DAY_FIELDS = (
@@ -108,7 +108,9 @@ class PmsInventoryMassiveChangesWizard(models.TransientModel):
     def _check_dates(self):
         for record in self:
             if record.date_to < record.date_from:
-                raise UserError(_("The end date cannot be before the start date"))
+                raise UserError(
+                    self.env._("The end date cannot be before the start date")
+                )
 
     def _get_date_ranges(self):
         """Group the days matching the weekday filter into ranges.
@@ -156,11 +158,13 @@ class PmsInventoryMassiveChangesWizard(models.TransientModel):
         self.ensure_one()
         if self.level == "sale_channel":
             if not self.sale_channel_id:
-                raise UserError(_("Choose the sale channel to limit the rules to"))
+                raise UserError(
+                    self.env._("Choose the sale channel to limit the rules to")
+                )
             return {"sale_channel_id": self.sale_channel_id.id}
         if self.level == "agency":
             if not self.agency_id:
-                raise UserError(_("Choose the agency to limit the rules to"))
+                raise UserError(self.env._("Choose the agency to limit the rules to"))
             return {"agency_id": self.agency_id.id}
         return {}
 
@@ -210,11 +214,13 @@ class PmsInventoryMassiveChangesWizard(models.TransientModel):
     def apply_inventory_changes(self):
         self.ensure_one()
         if not self.apply_quota and not self.apply_max_avail:
-            raise UserError(_("Set the quota, the maximum availability or both"))
+            raise UserError(
+                self.env._("Set the quota, the maximum availability or both")
+            )
         date_ranges = self._get_date_ranges()
         if not date_ranges:
             raise UserError(
-                _("No day in the period matches the days of the week selected")
+                self.env._("No day in the period matches the days of the week selected")
             )
         scope = self._get_scope()
         to_rewrite = self._get_rules_to_rewrite(date_ranges, scope)

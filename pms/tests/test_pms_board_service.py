@@ -44,7 +44,7 @@ class TestBoardService(TestPms):
         cls.pricelist1.write(
             {"is_pms_available": True, "board_service_ids": [(4, cls.breakfast.id)]}
         )
-        cls.checkin = fields.date.today() + datetime.timedelta(days=10)
+        cls.checkin = fields.Date.today() + datetime.timedelta(days=10)
         cls.checkout = cls.checkin + datetime.timedelta(days=2)
 
     def _create_reservation(self, **vals):

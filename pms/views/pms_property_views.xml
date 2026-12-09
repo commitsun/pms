@@ -184,7 +184,7 @@
                             <field
                                 name="member_ids"
                                 mode="kanban"
-                                context="{'default_pms_property_id': active_id}"
+                                context="{'default_pms_property_id': id}"
                             >
                                 <kanban
                                     on_create="quick_create"
@@ -192,40 +192,24 @@
                                     delete="true"
                                     sample="1"
                                 >
-                                    <field name="id" />
-                                    <field name="name" />
-                                    <field name="user_id" />
-                                    <field name="pms_role" />
                                     <field name="pms_property_id" invisible="1" />
                                     <templates>
-                                        <t t-name="kanban-box">
-                                            <div
-                                                class="oe_kanban_global_click"
-                                                style="max-width: 200px"
-                                            >
-                                                <div class="o_kanban_record_top">
-                                                    <img
-                                                        t-att-src="kanban_image('res.users', 'image_128', record.user_id.raw_value)"
-                                                        class="oe_avatar oe_kanban_avatar_smallbox o_image_40_cover mb0"
-                                                        alt="Avatar"
-                                                    />
-                                                    <div class="oe_kanban_content">
-                                                        <div>
-                                                            <strong
-                                                                class="o_kanban_record_title"
-                                                            >
-                                                                <field
-                                                                    name="pms_role"
-                                                                />
-                                                            </strong>
-                                                        </div>
-                                                        <div>
-                                                            <field name="name" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="oe_clear" />
-                                            </div>
+                                        <t t-name="card" class="flex-row">
+                                            <aside>
+                                                <field
+                                                    name="user_id"
+                                                    widget="image"
+                                                    options="{'preview_image': 'image_128'}"
+                                                    class="o_image_40_cover"
+                                                />
+                                            </aside>
+                                            <main class="ps-2">
+                                                <field
+                                                    name="pms_role"
+                                                    class="fw-bold"
+                                                />
+                                                <field name="name" />
+                                            </main>
                                         </t>
                                     </templates>
                                 </kanban>
@@ -247,10 +231,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers" />
-                    <field name="message_ids" widget="mail_thread" />
-                </div>
+                <chatter />
             </form>
         </field>
     </record>
@@ -258,17 +239,17 @@
         <field name="name">pms_property_views_tree</field>
         <field name="model">pms.property</field>
         <field name="arch" type="xml">
-            <tree name="Property settings summary">
+            <list name="Property settings summary">
                 <field name="name" />
                 <field name="company_id" />
-            </tree>
+            </list>
         </field>
     </record>
     <!-- actions -->
     <record id="pms_property_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">pms.property</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
     <!-- menus -->
     <menuitem

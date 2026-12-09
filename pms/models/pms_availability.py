@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -70,14 +70,10 @@ class PmsAvailability(models.Model):
         check_pms_properties=True,
     )
 
-    _sql_constraints = [
-        (
-            "room_type_registry_unique",
-            "unique(room_type_id, date, pms_property_id)",
-            "Only can exists one availability in the same \
-                        day for the same room type!",
-        )
-    ]
+    _room_type_registry_unique = models.Constraint(
+        "unique(room_type_id, date, pms_property_id)",
+        "Only can exists one availability in the same                         day for the same room type!",
+    )
 
     # Note: a dependency on ``room_type_id.total_rooms_count`` is
     # deliberately NOT declared here. That field is itself a stored
@@ -333,7 +329,9 @@ class PmsAvailability(models.Model):
         RoomLines = self.env["pms.reservation.line"]
         mapped_properties = list(set(rooms.mapped("pms_property_id.id")))
         if len(mapped_properties) > 1:
-            raise ValidationError(_("Rooms shared between different properties"))
+            raise ValidationError(
+                self.env._("Rooms shared between different properties")
+            )
 
         if (
             RoomLines.search_count(
@@ -369,5 +367,5 @@ class PmsAvailability(models.Model):
                     not in rec.room_type_id.pms_property_ids.ids
                 ):
                     raise ValidationError(
-                        _("Property not allowed on availability day compute")
+                        self.env._("Property not allowed on availability day compute")
                     )

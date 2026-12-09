@@ -4,7 +4,6 @@
 
 from . import date_ranges
 from . import ir_http
-from . import ir_config_parameter
 
 from . import pms_property
 from . import res_users

@@ -1,4 +1,5 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class AccountJournal(models.Model):
@@ -71,8 +72,8 @@ class AccountJournal(models.Model):
                 and journal.id
                 in journal.pms_property_ids.mapped("journal_normal_invoice_id.id")
             ):
-                raise models.ValidationError(
-                    _(
+                raise ValidationError(
+                    self.env._(
                         "The journal %(journal)s is used for normal "
                         "invoices in the properties: %(properties)s",
                         journal=journal.name,
@@ -84,8 +85,8 @@ class AccountJournal(models.Model):
                 and journal.id
                 in journal.pms_property_ids.mapped("journal_simplified_invoice_id.id")
             ):
-                raise models.ValidationError(
-                    _(
+                raise ValidationError(
+                    self.env._(
                         "The journal %(journal)s is used for simplified "
                         "invoices in the properties: %(properties)s",
                         journal=journal.name,

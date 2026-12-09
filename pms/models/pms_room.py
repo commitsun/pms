@@ -2,8 +2,9 @@
 # Copyright 2017  Dario Lodeiros
 # Copyright 2018  Pablo Quesada
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 from odoo.tools import str2bool
 
 
@@ -25,7 +26,7 @@ class PmsRoom(models.Model):
     )
     active = fields.Boolean(help="Determines if room is active", default=True)
     sequence = fields.Integer(
-        help="Field used to change the position of the rooms in tree view."
+        help="Field used to change the position of the rooms in list view."
         "Changing the position changes the sequence",
         default=0,
     )
@@ -203,20 +204,14 @@ class PmsRoom(models.Model):
         max_height=1920,
     )
 
-    _sql_constraints = [
-        (
-            "room_property_unique",
-            "unique(name, pms_property_id)",
-            "You cannot have more than one room "
-            "with the same name in the same property",
-        ),
-        (
-            "room_short_name_unique",
-            "unique(short_name, pms_property_id)",
-            "You cannot have more than one room "
-            "with the same short name in the same property",
-        ),
-    ]
+    _room_property_unique = models.Constraint(
+        "unique(name, pms_property_id)",
+        "You cannot have more than one room with the same name in the same property",
+    )
+    _room_short_name_unique = models.Constraint(
+        "unique(short_name, pms_property_id)",
+        "You cannot have more than one room with the same short name in the same property",
+    )
 
     @api.depends("child_ids")
     def _compute_is_shared_room(self):
@@ -254,40 +249,37 @@ class PmsRoom(models.Model):
                 room.address_id.email_formatted() if room.address_id else False
             )
 
-    def name_get(self):
-        result = []
+    @api.depends(
+        "name",
+        "room_type_id.default_code",
+        "room_amenity_ids.default_code",
+        "room_amenity_ids.is_add_code_room_name",
+    )
+    def _compute_display_name(self):
         for room in self:
-            name = room.name
+            name = room.name or ""
             if room.room_type_id:
                 name += f" [{room.room_type_id.default_code}]"
             if room.room_amenity_ids:
                 for amenity in room.room_amenity_ids:
                     if amenity.is_add_code_room_name:
                         name += f" {amenity.default_code}"
-            result.append((room.id, name))
-        return result
+            room.display_name = name
 
     @api.model
-    def _name_search(
-        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
-    ):
-        args = args or []
-        if name:
-            amenity_domain = [
-                ("room_amenity_ids.default_code", operator, name),
-                ("room_amenity_ids.is_add_code_room_name", "=", True),
-            ]
-            domain = [
-                "|",
-                "|",
-                ("name", operator, name),
-                ("room_type_id.default_code", operator, name),
-                "&",
-                *amenity_domain,
-            ]
-        else:
-            domain = []
-        return self._search(domain + args, limit=limit, access_rights_uid=name_get_uid)
+    def _search_display_name(self, operator, value):
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        if not value or not isinstance(value, str):
+            return super()._search_display_name(operator, value)
+        return (
+            Domain("name", operator, value)
+            | Domain("room_type_id.default_code", operator, value)
+            | (
+                Domain("room_amenity_ids.default_code", operator, value)
+                & Domain("room_amenity_ids.is_add_code_room_name", "=", True)
+            )
+        )
 
     # Constraints and onchanges
     @api.constrains("capacity")
@@ -295,7 +287,7 @@ class PmsRoom(models.Model):
         for record in self:
             if record.capacity < 1:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The capacity of the \
                         room must be greater than 0."
                     )
@@ -306,7 +298,7 @@ class PmsRoom(models.Model):
         for record in self:
             if record.is_shared_room and not record.child_ids:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The reservation units are required \
                         on shared rooms."
                     )
@@ -326,7 +318,7 @@ class PmsRoom(models.Model):
                 reservation.adults, reservation.children, num_extra_beds
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Persons can't be higher than room capacity (%s)",
                         reservation.name,
                     )
@@ -337,7 +329,7 @@ class PmsRoom(models.Model):
         for record in self:
             if len(record.short_name) > 4:
                 raise ValidationError(
-                    _("The short name can't contain more than 4 characters")
+                    self.env._("The short name can't contain more than 4 characters")
                 )
 
     # Fields whose change on a room shifts the room_type's effective
@@ -434,7 +426,9 @@ class PmsRoom(models.Model):
         for record in self:
             if extra_bed > record.extra_beds_allowed:
                 raise ValidationError(
-                    _("Extra beds can't be greater than allowed beds for this room")
+                    self.env._(
+                        "Extra beds can't be greater than allowed beds for this room"
+                    )
                 )
             return record.capacity + extra_bed
 

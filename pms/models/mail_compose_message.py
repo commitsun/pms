@@ -10,10 +10,10 @@ class MailComposeMessage(models.TransientModel):
     def send_mail(self, auto_commit=False):
         res = super().send_mail(auto_commit=auto_commit)
         if (
-            self._context.get("default_model") == "pms.folio"
-            and self._context.get("active_model") == "pms.reservation"
+            self.env.context.get("default_model") == "pms.folio"
+            and self.env.context.get("active_model") == "pms.reservation"
         ):
-            folio = self.env["pms.folio"].browse(self._context.get("default_res_id"))
+            folio = self.env["pms.folio"].browse(self.env.context.get("default_res_id"))
             reservations = folio.reservation_ids
             for reservation in reservations:
                 reservation.to_send_confirmation_mail = False

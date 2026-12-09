@@ -1,6 +1,6 @@
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -183,7 +183,9 @@ class BookingDuplicate(models.TransientModel):
                 and not record.agency_id.invoice_to_agency == "always"
                 and not record.partner_name
             ):
-                record.partner_name = _("Reservation from ") + record.agency_id.name
+                record.partner_name = (
+                    self.env._("Reservation from ") + record.agency_id.name
+                )
             elif not record.partner_name:
                 record.partner_name = False
 
@@ -233,7 +235,7 @@ class BookingDuplicate(models.TransientModel):
     def create_and_new(self):
         self.create_folio()
         return {
-            "name": _("Duplicate Folios"),
+            "name": self.env._("Duplicate Folios"),
             "res_model": "pms.booking.duplicate",
             "type": "ir.actions.act_window",
             "view_id": self.env.ref("pms.booking_duplicate").id,
@@ -286,7 +288,7 @@ class BookingDuplicate(models.TransientModel):
     def create_folio(self):
         if any(room.occupied_room for room in self.line_ids):
             raise UserError(
-                _(
+                self.env._(
                     """You can not create a new folio because there are rooms
                     already occupied. Please, check the rooms marked in red
                     and try again."""

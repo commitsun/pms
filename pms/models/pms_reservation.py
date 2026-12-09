@@ -4,7 +4,7 @@
 import datetime
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -13,6 +13,7 @@ _logger = logging.getLogger(__name__)
 class PmsReservation(models.Model):
     _name = "pms.reservation"
     _description = "Reservation"
+    _rec_names_search = ["name", "folio_id.name", "preferred_room_id.name"]
     _inherit = ["mail.thread", "mail.activity.mixin", "portal.mixin"]
     _order = "write_date desc, create_date desc"
     # TODO:
@@ -616,7 +617,6 @@ class PmsReservation(models.Model):
         help="Discount of total price in reservation",
         readonly=False,
         store=True,
-        digits=("Discount"),
         compute="_compute_discount",
         tracking=True,
     )
@@ -625,7 +625,6 @@ class PmsReservation(models.Model):
         help="Services discount",
         readonly=False,
         store=True,
-        digits=("Discount"),
         compute="_compute_services_discount",
         tracking=True,
     )
@@ -953,7 +952,7 @@ class PmsReservation(models.Model):
     def _compute_pricelist_id(self):
         for reservation in self:
             is_new = not reservation.pricelist_id or isinstance(
-                reservation.id, models.NewId
+                reservation.id, api.NewId
             )
             if reservation.reservation_type == "out":
                 reservation.pricelist_id = False
@@ -1047,7 +1046,7 @@ class PmsReservation(models.Model):
             )
             if len(assigned_checkins) > occupancy:
                 raise UserError(
-                    _("Remove some of the leftover assigned checkins first")
+                    self.env._("Remove some of the leftover assigned checkins first")
                 )
             elif leftover_unassigneds_count > 0:
                 for i in range(0, leftover_unassigneds_count):
@@ -1176,7 +1175,7 @@ class PmsReservation(models.Model):
                 if len(record.folio_id.reservation_ids) > 1:
                     record.checkin = record.folio_id.reservation_ids[0].checkin
                 else:
-                    record.checkin = fields.date.today()
+                    record.checkin = fields.Date.today()
 
     @api.depends("reservation_line_ids", "checkin")
     def _compute_checkout(self):
@@ -1289,7 +1288,7 @@ class PmsReservation(models.Model):
         # REVIEW: Updating preferred_room_id here avoids cyclical dependency
         for reservation in self:
             room_ids = reservation.reservation_line_ids.mapped("room_id.id")
-            if len(room_ids) > 1 and not self._context.get("not_split"):
+            if len(room_ids) > 1 and not self.env.context.get("not_split"):
                 reservation.splitted = True
                 reservation.preferred_room_id = False
             else:
@@ -1435,7 +1434,9 @@ class PmsReservation(models.Model):
             elif record.agency_id and not record.partner_name:
                 # if the customer not is the agency but we dont know the customer's
                 # name, set the name provisional
-                record.partner_name = _("Reservation from ") + record.agency_id.name
+                record.partner_name = (
+                    self.env._("Reservation from ") + record.agency_id.name
+                )
             elif not record.partner_name:
                 record.partner_name = False
 
@@ -1659,12 +1660,12 @@ class PmsReservation(models.Model):
     def _search_allowed_checkin(self, operator, value):
         if operator not in ("=",):
             raise UserError(
-                _("Invalid domain operator %s for left of checkin", operator)
+                self.env._("Invalid domain operator %s for left of checkin", operator)
             )
 
         if value not in (True,):
             raise UserError(
-                _("Invalid domain right operand %s for left of checkin", value)
+                self.env._("Invalid domain right operand %s for left of checkin", value)
             )
 
         today = fields.Date.context_today(self)
@@ -1679,12 +1680,14 @@ class PmsReservation(models.Model):
     def _search_allowed_checkout(self, operator, value):
         if operator not in ("=",):
             raise UserError(
-                _("Invalid domain operator %s for left of checkout", operator)
+                self.env._("Invalid domain operator %s for left of checkout", operator)
             )
 
         if value not in (True,):
             raise UserError(
-                _("Invalid domain right operand %s for left of checkout", value)
+                self.env._(
+                    "Invalid domain right operand %s for left of checkout", value
+                )
             )
 
         today = fields.Date.context_today(self)
@@ -1699,12 +1702,12 @@ class PmsReservation(models.Model):
     def _search_allowed_cancel(self, operator, value):
         if operator not in ("=",):
             raise UserError(
-                _("Invalid domain operator %s for left of cancel", operator)
+                self.env._("Invalid domain operator %s for left of cancel", operator)
             )
 
         if value not in (True,):
             raise UserError(
-                _("Invalid domain right operand %s for left of cancel", value)
+                self.env._("Invalid domain right operand %s for left of cancel", value)
             )
         return [
             ("state", "not in", ("cancel", "done", "departure_delayed")),
@@ -1723,9 +1726,9 @@ class PmsReservation(models.Model):
     def _get_default_segmentation(self):
         folio = False
         segmentation_ids = False
-        if "folio_id" in self._context:
+        if "folio_id" in self.env.context:
             folio = self.env["pms.folio"].search(
-                [("id", "=", self._context["folio_id"])]
+                [("id", "=", self.env.context["folio_id"])]
             )
         if folio and folio.segmentation_ids:
             segmentation_ids = folio.segmentation_ids
@@ -1734,9 +1737,9 @@ class PmsReservation(models.Model):
     def _get_default_sale_channel_origin(self):
         folio = False
         sale_channel_origin_id = False
-        if "default_folio_id" in self._context:
+        if "default_folio_id" in self.env.context:
             folio = self.env["pms.folio"].search(
-                [("id", "=", self._context["default_folio_id"])]
+                [("id", "=", self.env.context["default_folio_id"])]
             )
         if folio and folio.sale_channel_origin_id:
             sale_channel_origin_id = folio.sale_channel_origin_id
@@ -1752,7 +1755,7 @@ class PmsReservation(models.Model):
         for record in self:
             if record.checkout and record.checkin and record.checkin >= record.checkout:
                 raise UserError(
-                    _(
+                    self.env._(
                         "Room line Check In Date Should be \
                     less than the Check Out Date!"
                     )
@@ -1779,7 +1782,7 @@ class PmsReservation(models.Model):
                 continue
             if min(record.reservation_line_ids.mapped("date")) != record.checkin:
                 raise UserError(
-                    _(
+                    self.env._(
                         """
                         Compute error: The first room line date should
                         be the same as the checkin date!
@@ -1790,7 +1793,7 @@ class PmsReservation(models.Model):
                 record.reservation_line_ids.mapped("date")
             ) != record.checkout - datetime.timedelta(days=1):
                 raise UserError(
-                    _(
+                    self.env._(
                         """
                         Compute error: The last room line date should
                         be the previous day of the checkout date!
@@ -1801,7 +1804,9 @@ class PmsReservation(models.Model):
                 dates = record.reservation_line_ids.mapped("date")
                 date_ints = {d.toordinal() for d in dates}
                 if not (max(date_ints) - min(date_ints) == len(date_ints) - 1):
-                    raise ValidationError(_("Reservation dates should be consecutives"))
+                    raise ValidationError(
+                        self.env._("Reservation dates should be consecutives")
+                    )
 
     # @api.constrains("checkin_partner_ids", "adults")
     # def _max_checkin_partner_ids(self):
@@ -1820,15 +1825,19 @@ class PmsReservation(models.Model):
                 and record.reservation_type != "out"
             ):
                 raise ValidationError(
-                    _("No person from reserve %s has arrived", record.name)
+                    self.env._("No person from reserve %s has arrived", record.name)
                 )
             if record.state == "cancel" and not self.env.context.get("action_cancel"):
                 raise ValidationError(
-                    _("The reservation must be canceled by action: action_cancel")
+                    self.env._(
+                        "The reservation must be canceled by action: action_cancel"
+                    )
                 )
             if record.state == "confirm" and not self.env.context.get("action_confirm"):
                 raise ValidationError(
-                    _("The reservation must be confirmed by action: action_confirm")
+                    self.env._(
+                        "The reservation must be confirmed by action: action_confirm"
+                    )
                 )
 
     @api.constrains("arrival_hour")
@@ -1839,7 +1848,9 @@ class PmsReservation(models.Model):
                 record.arrival_hour
             ):
                 raise ValidationError(
-                    _("Format Arrival Hour (HH:MM) Error: %s", record.arrival_hour)
+                    self.env._(
+                        "Format Arrival Hour (HH:MM) Error: %s", record.arrival_hour
+                    )
                 )
 
     @api.constrains("departure_hour")
@@ -1850,7 +1861,7 @@ class PmsReservation(models.Model):
                 record.departure_hour
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Format Departure Hour (HH:MM) Error: %s",
                         record.departure_hour,
                     )
@@ -1860,7 +1871,9 @@ class PmsReservation(models.Model):
     def _no_agency_as_agency(self):
         for record in self:
             if record.agency_id and not record.agency_id.is_agency:
-                raise ValidationError(_("booking agency with wrong configuration: "))
+                raise ValidationError(
+                    self.env._("booking agency with wrong configuration: ")
+                )
 
     @api.constrains("closure_reason_id")
     def _check_closure_reason_id(self):
@@ -1868,7 +1881,7 @@ class PmsReservation(models.Model):
             if record.reservation_type == "out":
                 if not record.closure_reason_id:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "A closure reason is mandatory when reservation"
                             " type is 'out of service'"
                         )
@@ -1881,7 +1894,7 @@ class PmsReservation(models.Model):
                 for reservation in record.folio_id.reservation_ids:
                     if reservation.reservation_type != record.reservation_type:
                         raise ValidationError(
-                            _(
+                            self.env._(
                                 "The reservation type must be the "
                                 "same for all reservations in folio"
                             )
@@ -1904,7 +1917,7 @@ class PmsReservation(models.Model):
                         incompatible_class = line.room_id.room_type_id.class_id.name
         if incompatible_class:
             raise ValidationError(
-                _(
+                self.env._(
                     (
                         "The '%(incompatible_class)s' is not compatible with the "
                         "reservation type class '%(reservation_class)s'. Please select "
@@ -1941,7 +1954,7 @@ class PmsReservation(models.Model):
         if checkins:
             return self.env.ref("pms.action_traveller_report").report_action(checkins)
         else:
-            raise ValidationError(_("There are no checkins to print"))
+            raise ValidationError(self.env._("There are no checkins to print"))
 
     def open_folio(self):
         action = self.env.ref("pms.open_pms_folio1_form_tree_all").sudo().read()[0]
@@ -2012,25 +2025,12 @@ class PmsReservation(models.Model):
             "context": ctx,
         }
 
-    @api.model
-    def name_search(self, name="", args=None, operator="ilike", limit=100):
-        if args is None:
-            args = []
-        if not (name == "" and operator == "ilike"):
-            args += [
-                "|",
-                ("name", operator, name),
-                ("folio_id.name", operator, name),
-                ("preferred_room_id.name", operator, name),
-            ]
-        return super().name_search(name="", args=args, operator="ilike", limit=limit)
-
-    def name_get(self):
-        result = []
+    @api.depends("name", "rooms")
+    def _compute_display_name(self):
         for res in self:
-            name = "{} ({})".format(res.name, res.rooms if res.rooms else "No room")
-            result.append((res.id, name))
-        return result
+            res.display_name = "{} ({})".format(
+                res.name, res.rooms if res.rooms else "No room"
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -2051,7 +2051,9 @@ class PmsReservation(models.Model):
                     default_vals["mobile"] = folio.mobile
                     default_vals["email"] = folio.email
                 elif vals.get("reservation_type") != "out":
-                    raise ValidationError(_("Partner contact name is required"))
+                    raise ValidationError(
+                        self.env._("Partner contact name is required")
+                    )
                 if (
                     folio.sale_channel_origin_id
                     and "sale_channel_origin_id" not in vals
@@ -2088,12 +2090,15 @@ class PmsReservation(models.Model):
 
             else:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The Property and Sale Channel Origin are mandatory "
                         "in the reservation"
                     )
                 )
-            if vals.get("name", _("New")) == _("New") or "name" not in vals:
+            if (
+                vals.get("name", self.env._("New")) == self.env._("New")
+                or "name" not in vals
+            ):
                 folio_sequence = (
                     max(folio.mapped("reservation_ids.folio_sequence")) + 1
                     if folio.reservation_ids
@@ -2172,7 +2177,7 @@ class PmsReservation(models.Model):
                 )
             )
         ):
-            raise ValidationError(_("Blocked reservations can't be modified"))
+            raise ValidationError(self.env._("Blocked reservations can't be modified"))
         folios_to_update_channel = self.env["pms.folio"]
         lines_to_update_channel = self.env["pms.reservation.line"]
         services_to_update_channel = self.env["pms.service"]
@@ -2233,7 +2238,7 @@ class PmsReservation(models.Model):
             folio_vals["mobile"] = reservation_vals.get("mobile")
             folio_vals["email"] = reservation_vals.get("email")
         elif reservation_vals.get("reservation_type") != "out":
-            raise ValidationError(_("Partner contact name is required"))
+            raise ValidationError(self.env._("Partner contact name is required"))
         if reservation_vals.get("reservation_type"):
             folio_vals["reservation_type"] = reservation_vals.get("reservation_type")
         return folio_vals
@@ -2241,7 +2246,7 @@ class PmsReservation(models.Model):
     def _check_clousure_reason(self, reservation_type, closure_reason_id):
         if reservation_type == "out" and not closure_reason_id:
             raise ValidationError(
-                _(
+                self.env._(
                     "A closure reason is mandatory when reservation"
                     " type is 'out of service'"
                 )
@@ -2308,7 +2313,7 @@ class PmsReservation(models.Model):
             line.with_context(force_recompute=True)._compute_price()
         self.show_update_pricelist = False
         self.message_post(
-            body=_(
+            body=self.env._(
                 """Prices have been recomputed according to pricelist
                 <b>%(pricelist)s</b> and room type <b>%(room_type)s</b>""",
                 pricelist=self.pricelist_id.display_name,
@@ -2322,9 +2327,9 @@ class PmsReservation(models.Model):
         if not any(
             [checkin.state == "done" for checkin in reservation.checkin_partner_ids]
         ):
-            msg = _("No checkin was made for this reservation")
+            msg = self.env._("No checkin was made for this reservation")
             reservation.message_post(
-                subject=_("No Checkins!"),
+                subject=self.env._("No Checkins!"),
                 subtype_xmlid="mail.mt_comment",
                 body=msg,
             )
@@ -2351,7 +2356,7 @@ class PmsReservation(models.Model):
         for record in self:
             # else state = cancel
             if not record.allowed_cancel:
-                raise UserError(_("This reservation cannot be cancelled"))
+                raise UserError(self.env._("This reservation cannot be cancelled"))
             else:
                 record.with_context(action_cancel=True).state = "cancel"
                 record._check_cancel_penalty()
@@ -2391,14 +2396,16 @@ class PmsReservation(models.Model):
         for _record, has_future in self._get_past_out_service_records():
             if has_future:
                 raise UserError(
-                    _(
+                    self.env._(
                         "You cannot delete an out-of-service block with past "
                         "dates. You can shorten the block to release today "
                         "or future days."
                     )
                 )
             raise UserError(
-                _("You cannot delete an out-of-service block already in the past.")
+                self.env._(
+                    "You cannot delete an out-of-service block already in the past."
+                )
             )
 
     def _check_block_cancel_invoiced(self):
@@ -2427,7 +2434,7 @@ class PmsReservation(models.Model):
                 lambda move: move.state == "posted"
             )
             raise UserError(
-                _(
+                self.env._(
                     "The reservation %(reservation)s is already invoiced in "
                     "%(invoices)s, so it cannot be cancelled. Refund that invoice "
                     "first: the refund releases the reservation and then it can be "
@@ -2441,14 +2448,16 @@ class PmsReservation(models.Model):
         for _record, has_future in self._get_past_out_service_records():
             if has_future:
                 raise UserError(
-                    _(
+                    self.env._(
                         "You cannot cancel an out-of-service block with past "
                         "dates. You can shorten the block to release today "
                         "or future days."
                     )
                 )
             raise UserError(
-                _("You cannot cancel an out-of-service block already in the past.")
+                self.env._(
+                    "You cannot cancel an out-of-service block already in the past."
+                )
             )
 
     def action_assign(self):
@@ -2460,7 +2469,7 @@ class PmsReservation(models.Model):
             # self.ensure_one()
             if record.state == "cancel":
                 pricelist = record.pricelist_id
-                if record._context.get("modified", False):
+                if record.env.context.get("modified", False):
                     record.cancelled_reason = "modified"
                     _logger.info("Modified Reservation - No Penalty")
                     continue
@@ -2521,7 +2530,7 @@ class PmsReservation(models.Model):
                                 "product.product"
                             ].create(
                                 {
-                                    "name": _("Cancel Penalty"),
+                                    "name": self.env._("Cancel Penalty"),
                                     "type": "service",
                                 }
                             )
@@ -2558,7 +2567,7 @@ class PmsReservation(models.Model):
     def action_reservation_checkout(self):
         for record in self:
             if not record.allowed_checkout:
-                raise UserError(_("This reservation cannot be check out"))
+                raise UserError(self.env._("This reservation cannot be check out"))
             record.state = "done"
             if record.checkin_partner_ids:
                 record.checkin_partner_ids.filtered(
@@ -2579,8 +2588,8 @@ class PmsReservation(models.Model):
         self.ensure_one()
         tree_id = self.env.ref("pms.pms_checkin_partner_reservation_view_tree").id
         return {
-            "name": _("Register Partners"),
-            "views": [[tree_id, "tree"]],
+            "name": self.env._("Register Partners"),
+            "views": [[tree_id, "list"]],
             "res_model": "pms.checkin.partner",
             "type": "ir.actions.act_window",
             "context": {
@@ -2600,7 +2609,7 @@ class PmsReservation(models.Model):
         self.ensure_one()
         kanban_id = self.env.ref("pms.pms_checkin_partner_kanban_view").id
         return {
-            "name": _("Register Checkins"),
+            "name": self.env._("Register Checkins"),
             "views": [[kanban_id, "kanban"]],
             "res_model": "pms.checkin.partner",
             "type": "ir.actions.act_window",
@@ -2630,7 +2639,7 @@ class PmsReservation(models.Model):
         for reservation in reservations:
             reservation.state = "arrival_delayed"
             reservation.message_post(
-                body=_(
+                body=self.env._(
                     """No entry has been recorded in this reservation""",
                 )
             )

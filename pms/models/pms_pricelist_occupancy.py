@@ -1,6 +1,6 @@
 # Copyright 2026 Commit [Sun]
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -63,20 +63,17 @@ class PmsPricelistOccupancy(models.Model):
         compute="_compute_summary",
     )
 
-    _sql_constraints = [
-        (
-            "pricelist_room_type_uniq",
-            "unique(pricelist_id, room_type_id)",
-            "A room type can only have one occupancy configuration per pricelist.",
-        )
-    ]
+    _pricelist_room_type_uniq = models.Constraint(
+        "unique(pricelist_id, room_type_id)",
+        "A room type can only have one occupancy configuration per pricelist.",
+    )
 
     @api.depends("increase_mode", "increase_value", "decrease_mode", "decrease_value")
     def _compute_summary(self):
         """A one-liner for the list, so the form holds the detail."""
         for record in self:
             parts = record._summary_parts()
-            record.summary = " / ".join(parts) if parts else _("Same price")
+            record.summary = " / ".join(parts) if parts else self.env._("Same price")
 
     def _summary_parts(self):
         """The pieces of the summary, one per modifier that is set."""
@@ -105,7 +102,7 @@ class PmsPricelistOccupancy(models.Model):
         for record in self:
             if record.increase_value < 0 or record.decrease_value < 0:
                 raise ValidationError(
-                    _("Occupancy increase and decrease can't be negative.")
+                    self.env._("Occupancy increase and decrease can't be negative.")
                 )
 
     def _apply(self, price, difference):

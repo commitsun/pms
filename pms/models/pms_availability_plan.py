@@ -3,7 +3,7 @@
 
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 
@@ -75,8 +75,10 @@ class PmsAvailabilityPlan(models.Model):
 
     @api.constrains("parent_id")
     def _check_parent_recursion(self):
-        if not self._check_recursion():
-            raise ValidationError(_("An availability plan cannot inherit from itself."))
+        if self._has_cycle():
+            raise ValidationError(
+                self.env._("An availability plan cannot inherit from itself.")
+            )
 
     def _inheritance_chain(self):
         """Plans whose rules apply to this one, and how far down each sits.

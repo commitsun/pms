@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -87,7 +87,7 @@ class FolioAdvancePaymentInv(models.TransientModel):
 
     @api.model
     def _count(self):
-        return len(self._context.get("active_ids", []))
+        return len(self.env.context.get("active_ids", []))
 
     @api.model
     def _default_product_id(self):
@@ -108,28 +108,28 @@ class FolioAdvancePaymentInv(models.TransientModel):
 
     @api.model
     def _default_has_down_payment(self):
-        if self._context.get("active_model") == "pms.folio" and self._context.get(
+        if self.env.context.get("active_model") == "pms.folio" and self.env.context.get(
             "active_id", False
         ):
-            folio = self.env["pms.folio"].browse(self._context.get("active_id"))
+            folio = self.env["pms.folio"].browse(self.env.context.get("active_id"))
             return folio.sale_line_ids.filtered(lambda line: line.is_downpayment)
 
         return False
 
     @api.model
     def _default_currency_id(self):
-        if self._context.get("active_model") == "pms.folio" and self._context.get(
+        if self.env.context.get("active_model") == "pms.folio" and self.env.context.get(
             "active_id", False
         ):
-            sale_order = self.env["pms.folio"].browse(self._context.get("active_id"))
+            sale_order = self.env["pms.folio"].browse(self.env.context.get("active_id"))
             return sale_order.currency_id
 
     @api.model
     def _default_partner_invoice_id(self):
-        if self._context.get("active_model") == "pms.folio" and self._context.get(
+        if self.env.context.get("active_model") == "pms.folio" and self.env.context.get(
             "active_id", False
         ):
-            folio = self.env["pms.folio"].browse(self._context.get("active_id", []))
+            folio = self.env["pms.folio"].browse(self.env.context.get("active_id", []))
             if folio.partner_invoice_ids:
                 return folio.partner_invoice_ids[0]
             else:
@@ -139,10 +139,10 @@ class FolioAdvancePaymentInv(models.TransientModel):
         context = {"lang": order.partner_id.lang}
         if self.advance_payment_method == "percentage":
             amount = order.amount_untaxed * self.amount / 100
-            name = _("Down payment of %s%%") % (self.amount)
+            name = self.env._("Down payment of %s%%") % (self.amount)
         else:
             amount = self.fixed_amount
-            name = _("Down Payment")
+            name = self.env._("Down Payment")
         del context
 
         return amount, name
@@ -219,7 +219,9 @@ class FolioAdvancePaymentInv(models.TransientModel):
         if (self.advance_payment_method == "percentage" and self.amount <= 0.00) or (
             self.advance_payment_method == "fixed" and self.fixed_amount <= 0.00
         ):
-            raise UserError(_("The value of the down payment amount must be positive."))
+            raise UserError(
+                self.env._("The value of the down payment amount must be positive.")
+            )
 
         amount, name = self._get_advance_details(order)
 
@@ -227,10 +229,10 @@ class FolioAdvancePaymentInv(models.TransientModel):
         invoice = (
             self.env["account.move"].sudo().create(invoice_vals).with_user(self.env.uid)
         )
-        invoice.message_post_with_view(
+        invoice.message_post_with_source(
             "mail.message_origin_link",
-            values={"self": invoice, "origin": order},
-            subtype_id=self.env.ref("mail.mt_note").id,
+            render_values={"self": invoice, "origin": order},
+            subtype_xmlid="mail.mt_note",
         )
         return invoice
 
@@ -257,7 +259,7 @@ class FolioAdvancePaymentInv(models.TransientModel):
         return so_values
 
     def create_invoices(self):
-        folios = self.env["pms.folio"].browse(self._context.get("active_ids", []))
+        folios = self.env["pms.folio"].browse(self.env.context.get("active_ids", []))
 
         if self.advance_payment_method == "delivered":
             lines_to_invoice = self._get_lines_to_invoice(
@@ -288,7 +290,7 @@ class FolioAdvancePaymentInv(models.TransientModel):
 
                 if self.product_id.invoice_policy != "order":
                     raise UserError(
-                        _(
+                        self.env._(
                             """The product used to invoice a down payment should
                             have an invoice policy set to "Ordered quantities".
                             Please update your deposit product to be able
@@ -297,7 +299,7 @@ class FolioAdvancePaymentInv(models.TransientModel):
                     )
                 if self.product_id.type != "service":
                     raise UserError(
-                        _(
+                        self.env._(
                             """The product used to invoice a down payment should
                             be of type 'Service'.
                             Please use another product or update this product."""
@@ -317,9 +319,9 @@ class FolioAdvancePaymentInv(models.TransientModel):
                 line_values = self._prepare_line(order, tax_ids, amount)
                 line = sale_line_obj.sudo().create(line_values)
                 invoices += self._create_invoice(order, line, amount)
-        if self._context.get("open_invoices", False):
+        if self.env.context.get("open_invoices", False):
             return folios.action_view_invoice()
-        if self._context.get("return_invoices", False):
+        if self.env.context.get("return_invoices", False):
             return invoices
         return {"type": "ir.actions.act_window_close"}
 
@@ -345,7 +347,7 @@ class FolioAdvancePaymentInv(models.TransientModel):
                 lambda line: line.reservation_id and line.reservation_line_ids
             )
         if not lines_to_invoice:
-            raise UserError(_("Nothing to invoice"))
+            raise UserError(self.env._("Nothing to invoice"))
 
         lines_dict = dict()
         for line in lines_to_invoice:

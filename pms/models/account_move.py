@@ -1,7 +1,7 @@
 # Copyright 2017  Dario Lodeiros
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -140,10 +140,10 @@ class AccountMove(models.Model):
 
                 if move.is_inbound():
                     domain = [("balance", "<", 0.0)]
-                    payments_widget_vals["title"] = _("Outstanding credits")
+                    payments_widget_vals["title"] = self.env._("Outstanding credits")
                 else:
                     domain = [("balance", ">", 0.0)]
-                    payments_widget_vals["title"] = _("Outstanding debits")
+                    payments_widget_vals["title"] = self.env._("Outstanding debits")
 
                 domain.extend(
                     [
@@ -203,9 +203,9 @@ class AccountMove(models.Model):
         default_pms_property_id is set in context
         """
         journal = super()._search_default_journal()
-        company_id = self._context.get("default_company_id", self.env.company.id)
+        company_id = self.env.context.get("default_company_id", self.env.company.id)
         company = self.env["res.company"].browse(company_id)
-        journal_type = self._context.get("default_journal_type", journal.type)
+        journal_type = self.env.context.get("default_journal_type", journal.type)
         pms_property = False
         pms_property_id = self.env.context.get(
             "default_pms_property_id", self.pms_property_id.id
@@ -234,12 +234,12 @@ class AccountMove(models.Model):
             journal = self.env["account.journal"].search(domain, limit=1)
         if not journal:
             if pms_property:
-                error_msg = _(
+                error_msg = self.env._(
                     "No journal could be found in property %(property_name)s",
                     property_name=pms_property.display_name,
                 )
             else:
-                error_msg = _(
+                error_msg = self.env._(
                     "No journal could be found in company %(company_name)s",
                     company_name=company.display_name,
                 )
@@ -280,7 +280,7 @@ class AccountMove(models.Model):
             )
         ):
             raise UserError(
-                _(
+                self.env._(
                     "You cannot validate this invoice. Please check the "
                     " partner has the complete information required."
                 )
@@ -299,7 +299,7 @@ class AccountMove(models.Model):
                 or not self._is_downpayment()
             )
         ):
-            mens = _(
+            mens = self.env._(
                 "The total amount of the simplified invoice is higher than the "
                 "maximum amount allowed for simplified invoices."
             )

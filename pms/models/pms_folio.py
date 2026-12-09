@@ -6,7 +6,7 @@ import datetime
 import logging
 from itertools import groupby
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare, float_is_zero
 
@@ -27,7 +27,7 @@ class PmsFolio(models.Model):
         "name is automatically formed with a sequence",
         readonly=True,
         index=True,
-        default=lambda self: _("New"),
+        default=lambda self: self.env._("New"),
     )
     external_reference = fields.Char(
         help="Reference of this folio in an external system",
@@ -59,7 +59,6 @@ class PmsFolio(models.Model):
         string="Reservations",
         help="Room reservation detail",
         readonly=False,
-        states={"done": [("readonly", True)]},
         comodel_name="pms.reservation",
         inverse_name="folio_id",
         check_company=True,
@@ -84,7 +83,6 @@ class PmsFolio(models.Model):
         string="Services",
         help="Services detail provide to customer and it will include in main Invoice.",
         readonly=False,
-        states={"done": [("readonly", True)]},
         comodel_name="pms.service",
         inverse_name="folio_id",
         check_company=True,
@@ -117,7 +115,6 @@ class PmsFolio(models.Model):
         help="The analytic account related to a folio.",
         readonly=True,
         index=True,
-        states={"draft": [("readonly", False)], "sent": [("readonly", False)]},
         copy=False,
         comodel_name="account.analytic.account",
     )
@@ -363,7 +360,6 @@ class PmsFolio(models.Model):
         required=True,
         index=True,
         default=fields.Datetime.now,
-        states={"draft": [("readonly", False)], "sent": [("readonly", False)]},
         copy=False,
     )
     confirmation_date = fields.Datetime(
@@ -593,14 +589,13 @@ class PmsFolio(models.Model):
         langs = self.env["res.lang"].search([])
         return [(lang.code, lang.name) for lang in langs]
 
-    def name_get(self):
-        result = []
+    @api.depends("name", "reservation_ids")
+    def _compute_display_name(self):
         for folio in self:
             name = folio.name
             if len(folio.reservation_ids) > 1:
                 name += " (%s)" % len(folio.reservation_ids)
-            result.append((folio.id, name))
-        return result
+            folio.display_name = name
 
     def _default_note(self):
         return (
@@ -621,9 +616,7 @@ class PmsFolio(models.Model):
     def get_invoice_vals_list(
         self, final=False, lines_to_invoice=False, partner_invoice_id=False
     ):
-        precision = self.env["decimal.precision"].precision_get(
-            "Product Unit of Measure"
-        )
+        precision = self.env["decimal.precision"].precision_get("Product Unit")
         invoice_vals_list = []
         invoice_item_sequence = 0
         for folio in self:
@@ -888,7 +881,7 @@ class PmsFolio(models.Model):
     )
     def _compute_pricelist_id(self):
         for folio in self:
-            is_new = not folio.pricelist_id or isinstance(folio.id, models.NewId)
+            is_new = not folio.pricelist_id or isinstance(folio.id, api.NewId)
             if folio.reservation_type == "out":
                 folio.pricelist_id = False
             elif len(folio.reservation_ids.pricelist_id) == 1:
@@ -1088,16 +1081,14 @@ class PmsFolio(models.Model):
         if not confirmed_orders:
             return
         line_invoice_status_all = [
-            (d["folio_id"][0], d["invoice_status"])
-            for d in self.env["folio.sale.line"].read_group(
+            (folio.id, invoice_status)
+            for folio, invoice_status in self.env["folio.sale.line"]._read_group(
                 [
                     ("folio_id", "in", confirmed_orders.ids),
                     ("is_downpayment", "=", False),
                     ("display_type", "=", False),
                 ],
                 ["folio_id", "invoice_status"],
-                ["folio_id", "invoice_status"],
-                lazy=False,
             )
         ]
         for order in confirmed_orders:
@@ -1138,7 +1129,9 @@ class PmsFolio(models.Model):
             elif record.agency_id and not record.partner_name:
                 # if the customer not is the agency but we dont know
                 # the customer's name, set the name provisional
-                record.partner_name = _("Reservation from ") + record.agency_id.name
+                record.partner_name = (
+                    self.env._("Reservation from ") + record.agency_id.name
+                )
             elif not record.partner_name:
                 record.partner_name = False
 
@@ -1440,6 +1433,7 @@ class PmsFolio(models.Model):
                 record.first_checkin = min(checkins)
 
     def _compute_days_to_checkin(self):
+        self.days_to_checkin = False
         for record in self.filtered("first_checkin"):
             record.days_to_checkin = (record.first_checkin - fields.Date.today()).days
 
@@ -1448,7 +1442,7 @@ class PmsFolio(models.Model):
         if operator in ("=", ">=", ">", "<=", "<"):
             return [("first_checkin", operator, target_date)]
         raise UserError(
-            _("Unsupported operator %s for searching on date") % (operator,)
+            self.env._("Unsupported operator %s for searching on date") % (operator,)
         )
 
     @api.depends("reservation_ids", "reservation_ids.checkout")
@@ -1476,7 +1470,7 @@ class PmsFolio(models.Model):
         if operator in ("=", ">=", ">", "<=", "<"):
             return [("last_checkout", operator, target_date)]
         raise UserError(
-            _("Unsupported operator %s for searching on date") % (operator,)
+            self.env._("Unsupported operator %s for searching on date") % (operator,)
         )
 
     @api.depends("agency_id")
@@ -1527,14 +1521,17 @@ class PmsFolio(models.Model):
     def _check_required_partner_name(self):
         for record in self:
             if not record.partner_name and record.reservation_type != "out":
-                raise models.ValidationError(_("You must assign a customer name"))
+                raise ValidationError(self.env._("You must assign a customer name"))
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", _("New")) == _("New") or "name" not in vals:
+            if (
+                vals.get("name", self.env._("New")) == self.env._("New")
+                or "name" not in vals
+            ):
                 if "pms_property_id" not in vals:
-                    raise UserError(_("Property is required"))
+                    raise UserError(self.env._("Property is required"))
                 pms_property_id = vals.get("pms_property_id")
                 pms_property = self.env["pms.property"].browse(pms_property_id)
                 vals["name"] = pms_property.folio_sequence_id._next_do()
@@ -1622,7 +1619,7 @@ class PmsFolio(models.Model):
         amount = self.pending_amount
         view_id = self.env.ref("pms.wizard_payment_folio_view_form").id
         return {
-            "name": _("Register Payment"),
+            "name": self.env._("Register Payment"),
             "view_type": "form",
             "view_mode": "form",
             "res_model": "wizard.payment.folio",
@@ -1673,9 +1670,9 @@ class PmsFolio(models.Model):
         self.ensure_one()
         rooms = self.mapped("reservation_ids.id")
         return {
-            "name": _("Checkins"),
+            "name": self.env._("Checkins"),
             "view_type": "form",
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "res_model": "pms.checkin.partner",
             "type": "ir.actions.act_window",
             "domain": [("reservation_id", "in", rooms)],
@@ -1740,7 +1737,7 @@ class PmsFolio(models.Model):
             template = self.pms_property_id.property_confirmed_template
         else:
             raise ValidationError(
-                _(
+                self.env._(
                     "You must select a confirmation template "
                     "in the email configuration menu of the property"
                 )
@@ -1768,7 +1765,7 @@ class PmsFolio(models.Model):
             template = self.pms_property_id.property_modified_template
         else:
             raise ValidationError(
-                _(
+                self.env._(
                     "You must select a modification template "
                     "in the email configuration menu of the property"
                 )
@@ -1798,7 +1795,7 @@ class PmsFolio(models.Model):
             template = self.pms_property_id.property_exit_template
         else:
             raise ValidationError(
-                _(
+                self.env._(
                     "You must select a exit template in "
                     "the email configuration menu of the property"
                 )
@@ -1828,7 +1825,7 @@ class PmsFolio(models.Model):
             template = self.pms_property_id.property_canceled_template
         else:
             raise ValidationError(
-                _(
+                self.env._(
                     "You must select a cancelation template "
                     "in the email configuration menu of the property"
                 )
@@ -1864,7 +1861,7 @@ class PmsFolio(models.Model):
                 active_ids=res_ids,
             )
         return {
-            "name": _("Send Mail "),
+            "name": self.env._("Send Mail "),
             "type": "ir.actions.act_window",
             "view_type": "form",
             "view_mode": "form",
@@ -1967,10 +1964,9 @@ class PmsFolio(models.Model):
             if False, invoice all
         :returns: list of created invoices
         """
-        if not self.env["account.move"].check_access_rights("create", False):
+        if not self.env["account.move"].has_access("create"):
             try:
-                self.check_access_rights("write")
-                self.check_access_rule("write")
+                self.check_access("write")
             except AccessError:
                 return self.env["account.move"]
         # 1) Create invoices.
@@ -1992,13 +1988,15 @@ class PmsFolio(models.Model):
             partner_invoice_id, lines_to_invoice, date
         )
         if invoice_date:
-            if (
-                self.company_id.period_lock_date
-                and invoice_date < self.company_id.period_lock_date
-                and not self.user_has_groups("account.group_account_manager")
+            journals = self.env["account.journal"].browse(
+                {vals["journal_id"] for vals in invoice_vals_list}
+            )
+            if any(
+                invoice_date <= journal.company_id._get_user_fiscal_lock_date(journal)
+                for journal in journals
             ):
                 raise UserError(
-                    _(
+                    self.env._(
                         "The period to create this invoice is locked. "
                         "Please contact your administrator to unlock it."
                     )
@@ -2062,13 +2060,13 @@ class PmsFolio(models.Model):
                 lambda m: m.amount_total < 0
             ).action_switch_invoice_into_refund_credit_note()
         for move in moves:
-            move.sudo().message_post_with_view(
+            move.sudo().message_post_with_source(
                 "mail.message_origin_link",
-                values={
+                render_values={
                     "self": move,
                     "origin": move.line_ids.mapped("folio_line_ids.folio_id"),
                 },
-                subtype_id=self.env.ref("mail.mt_note").id,
+                subtype_xmlid="mail.mt_note",
             )
         return moves
 
@@ -2152,7 +2150,7 @@ class PmsFolio(models.Model):
             )
         if not journal:
             raise UserError(
-                _(
+                self.env._(
                     "Please define an accounting sales journal"
                     " for the company {company_name} ({company_id})."
                 ).format(
@@ -2220,7 +2218,7 @@ class PmsFolio(models.Model):
             "partner_id": partner.id if partner else False,
             "amount": amount,
             "date": date or fields.Date.today(),
-            "ref": reference,
+            "memo": reference,
             "folio_ids": [(6, 0, [folio.id])],
             "payment_type": "inbound",
             "partner_type": "customer",
@@ -2228,13 +2226,13 @@ class PmsFolio(models.Model):
             "origin_reference": folio.external_reference,
         }
         pay = self.env["account.payment"].create(vals)
-        pay.sudo().message_post_with_view(
+        pay.sudo().message_post_with_source(
             "mail.message_origin_link",
-            values={
+            render_values={
                 "self": pay,
                 "origin": folio,
             },
-            subtype_id=self.env.ref("mail.mt_note").id,
+            subtype_xmlid="mail.mt_note",
             email_from=user.partner_id.email_formatted
             or folio.pms_property_id.email_formatted,
         )
@@ -2243,14 +2241,14 @@ class PmsFolio(models.Model):
         pay.flush_recordset()
 
         folio.sudo().message_post(
-            body=_("Payment: <b>%(amount)s</b> by <b>%(journal)s</b>")
+            body=self.env._("Payment: <b>%(amount)s</b> by <b>%(journal)s</b>")
             % {"amount": amount, "journal": journal.display_name},
             email_from=user.partner_id.email_formatted
             or folio.pms_property_id.email_formatted,
         )
         for reservation in folio.reservation_ids:
             reservation.sudo().message_post(
-                body=_("Payment: <b>%(amount)s</b> by <b>%(journal)s</b>")
+                body=self.env._("Payment: <b>%(amount)s</b> by <b>%(journal)s</b>")
                 % {"amount": amount, "journal": journal.display_name},
                 email_from=user.partner_id.email_formatted
                 or folio.pms_property_id.email_formatted,
@@ -2288,34 +2286,34 @@ class PmsFolio(models.Model):
             "partner_id": partner.id if partner else False,
             "amount": amount if amount > 0 else -amount,
             "date": date or fields.Date.today(),
-            "ref": reference,
+            "memo": reference,
             "folio_ids": [(6, 0, [folio.id])],
             "payment_type": "outbound",
             "partner_type": "customer",
             "state": "draft",
         }
         pay = self.env["account.payment"].create(vals)
-        pay.sudo().message_post_with_view(
+        pay.sudo().message_post_with_source(
             "mail.message_origin_link",
-            values={
+            render_values={
                 "self": pay,
                 "origin": folio,
             },
-            subtype_id=self.env.ref("mail.mt_note").id,
+            subtype_xmlid="mail.mt_note",
             email_from=user.partner_id.email_formatted
             or folio.pms_property_id.email_formatted,
         )
         pay.action_post()
 
         folio.sudo().message_post(
-            body=_("Refund: <b>%(amount)s</b> by <b>%(journal)s</b>")
+            body=self.env._("Refund: <b>%(amount)s</b> by <b>%(journal)s</b>")
             % {"amount": amount, "journal": journal.display_name},
             email_from=user.partner_id.email_formatted
             or folio.pms_property_id.email_formatted,
         )
         for reservation in folio.reservation_ids:
             reservation.sudo().message_post(
-                body=_("Refund: <b>%(amount)s</b> by <b>%(journal)s</b>")
+                body=self.env._("Refund: <b>%(amount)s</b> by <b>%(journal)s</b>")
                 % {"amount": amount, "journal": journal.display_name},
                 email_from=user.partner_id.email_formatted
                 or folio.pms_property_id.email_formatted,
@@ -2339,11 +2337,14 @@ class PmsFolio(models.Model):
 
     @api.model
     def _get_sale_line_groups(
-        self, read_group_result, model_name, sale_lines, lines_field
+        self, model_name, domain, groupby, sale_lines, lines_field
     ):
-        """Pair every read_group item with its lines and the sale line to reuse.
+        """Group the lines and pair every group with the sale line to reuse.
 
-        read_group sorts the groups by their groupby fields, so the price used
+        The lines of ``model_name`` matching ``domain`` are grouped by the
+        ``groupby`` fields; each item is a dict of those fields' values.
+
+        _read_group sorts the groups by their groupby fields, so the price used
         to decide the order of the folio sale lines and, through them, of the
         invoice lines. The groups are returned by the first date of their
         lines instead, so the stay reads in chronological order.
@@ -2358,10 +2359,12 @@ class PmsFolio(models.Model):
         :return: list of (item, lines, sale line or empty recordset) and the
                  sale lines left unused
         """
-        groups = []
-        for item in read_group_result:
-            lines = self.env[model_name].search(item["__domain"])
-            groups.append((item, lines))
+        groups = [
+            (dict(zip(groupby, values, strict=False)), lines)
+            for *values, lines in self.env[model_name]._read_group(
+                domain, groupby, ["id:recordset"]
+            )
+        ]
         groups.sort(
             key=lambda group: min(
                 (date for date in group[1].mapped("date") if date),
@@ -2446,15 +2449,6 @@ class PmsFolio(models.Model):
                     create_note = False
             if note_vals and create_note:
                 sale_reservation_vals.append(note_vals)
-        expected_reservation_lines = self.env["pms.reservation.line"].read_group(
-            [
-                ("reservation_id", "=", reservation.id),
-                ("cancel_discount", "<", 100),
-            ],
-            ["price", "discount", "cancel_discount", "default_invoice_to"],
-            ["price", "discount", "cancel_discount", "default_invoice_to"],
-            lazy=False,
-        )
         current_sale_line_ids = reservation.sale_line_ids.filtered(
             lambda x: x.reservation_id.id == reservation.id
             and not x.display_type
@@ -2462,8 +2456,12 @@ class PmsFolio(models.Model):
         )
 
         groups, unused_sale_lines = self._get_sale_line_groups(
-            expected_reservation_lines,
             "pms.reservation.line",
+            [
+                ("reservation_id", "=", reservation.id),
+                ("cancel_discount", "<", 100),
+            ],
+            ["price", "discount", "cancel_discount", "default_invoice_to"],
             current_sale_line_ids,
             "reservation_line_ids",
         )
@@ -2539,16 +2537,6 @@ class PmsFolio(models.Model):
         sale_service_vals = []
         folio_sale_lines_to_remove = []
         for service in reservation.service_ids:
-            expected_reservation_services = self.env["pms.service.line"].read_group(
-                [
-                    ("reservation_id", "=", reservation.id),
-                    ("service_id", "=", service.id),
-                    ("cancel_discount", "<", 100),
-                ],
-                ["price_unit", "discount", "cancel_discount", "default_invoice_to"],
-                ["price_unit", "discount", "cancel_discount", "default_invoice_to"],
-                lazy=False,
-            )
             current_sale_service_ids = reservation.sale_line_ids.filtered(
                 lambda x, s=service: x.reservation_id.id == reservation.id
                 and not x.display_type
@@ -2556,8 +2544,13 @@ class PmsFolio(models.Model):
             )
 
             groups, unused_sale_lines = self._get_sale_line_groups(
-                expected_reservation_services,
                 "pms.service.line",
+                [
+                    ("reservation_id", "=", reservation.id),
+                    ("service_id", "=", service.id),
+                    ("cancel_discount", "<", 100),
+                ],
+                ["price_unit", "discount", "cancel_discount", "default_invoice_to"],
                 current_sale_service_ids,
                 "service_line_ids",
             )
@@ -2605,7 +2598,9 @@ class PmsFolio(models.Model):
         sale_folio_lines = []
         sale_folio_lines_to_remove = []
         if folio_services:
-            if not folio.sale_line_ids.filtered(lambda x: x.name == _("Others")):
+            if not folio.sale_line_ids.filtered(
+                lambda x: x.name == self.env._("Others")
+            ):
                 folio.sale_line_ids = [
                     (
                         0,
@@ -2617,24 +2612,13 @@ class PmsFolio(models.Model):
                             "discount": 0,
                             "price_unit": 0,
                             "tax_ids": False,
-                            "name": _("Others"),
+                            "name": self.env._("Others"),
                             "sequence": sequence,
                         },
                     )
                 ]
             for folio_service in folio_services:
                 sequence += 1
-                expected_folio_services = self.env["pms.service.line"].read_group(
-                    [
-                        ("service_id.folio_id", "=", folio.id),
-                        ("service_id", "=", folio_service.id),
-                        ("reservation_id", "=", False),
-                        ("cancel_discount", "<", 100),
-                    ],
-                    ["price_unit", "discount", "cancel_discount"],
-                    ["price_unit", "discount", "cancel_discount"],
-                    lazy=False,
-                )
                 current_folio_service_ids = folio.sale_line_ids.filtered(
                     lambda x, fs=folio_service: x.service_id.folio_id.id == folio.id
                     and not x.display_type
@@ -2643,8 +2627,14 @@ class PmsFolio(models.Model):
                 )
 
                 groups, unused_sale_lines = self._get_sale_line_groups(
-                    expected_folio_services,
                     "pms.service.line",
+                    [
+                        ("service_id.folio_id", "=", folio.id),
+                        ("service_id", "=", folio_service.id),
+                        ("reservation_id", "=", False),
+                        ("cancel_discount", "<", 100),
+                    ],
+                    ["price_unit", "discount", "cancel_discount"],
                     current_folio_service_ids,
                     "service_line_ids",
                 )
@@ -2675,7 +2665,7 @@ class PmsFolio(models.Model):
                 sale_folio_lines_to_remove.extend(unused_sale_lines.ids)
         else:
             sale_folio_lines_to_remove = folio.sale_line_ids.filtered(
-                lambda x: x.name == _("Others")
+                lambda x: x.name == self.env._("Others")
             )
         return sale_folio_lines, sale_folio_lines_to_remove
 
@@ -2689,7 +2679,7 @@ class PmsFolio(models.Model):
         """
         down_payments_section_line = {
             "display_type": "line_section",
-            "name": _("Down Payments"),
+            "name": self.env._("Down Payments"),
             "product_id": False,
             "product_uom_id": False,
             "quantity": 0,
@@ -2703,7 +2693,7 @@ class PmsFolio(models.Model):
 
     @api.model
     def _nothing_to_invoice_error(self):
-        msg = _(
+        msg = self.env._(
             """There is nothing to invoice!\n
         Reason(s) of this behavior could be:
         - You should deliver your products before invoicing them: Click on the "truck"
@@ -2755,7 +2745,7 @@ class PmsFolio(models.Model):
         currency = self[0].currency_id
         if any(folio.currency_id != currency for folio in self):
             raise ValidationError(
-                _(
+                self.env._(
                     "A transaction can't be linked to folios"
                     " having different currencies."
                 )
@@ -2765,7 +2755,9 @@ class PmsFolio(models.Model):
         partner = self[0].partner_id
         if any(folio.partner_id != partner for folio in self):
             raise ValidationError(
-                _("A transaction can't be linked to folios having different partners.")
+                self.env._(
+                    "A transaction can't be linked to folios having different partners."
+                )
             )
 
         # Try to retrieve the acquirer. However, fallback to the token's acquirer.
@@ -2781,7 +2773,7 @@ class PmsFolio(models.Model):
                 acquirer = self.env["payment.provider"].browse(acquirer_id)
                 if payment_token and payment_token.acquirer_id != acquirer:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Invalid token found! Token"
                             "acquirer %(token_acquirer)s != %(acquirer)s"
                         )
@@ -2792,7 +2784,7 @@ class PmsFolio(models.Model):
                     )
                 if payment_token and payment_token.partner_id != partner:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "Invalid token found! Token"
                             "partner %(token_partner)s != %(partner)s"
                         )
@@ -2807,7 +2799,7 @@ class PmsFolio(models.Model):
         # Check an acquirer is there.
         if not acquirer_id and not acquirer:
             raise ValidationError(
-                _("A payment acquirer is required to create a transaction.")
+                self.env._("A payment acquirer is required to create a transaction.")
             )
 
         if not acquirer:
@@ -2816,7 +2808,9 @@ class PmsFolio(models.Model):
         # Check a journal is set on acquirer.
         if not acquirer.journal_id:
             raise ValidationError(
-                _("A journal must be specified for the acquirer %s.", acquirer.name)
+                self.env._(
+                    "A journal must be specified for the acquirer %s.", acquirer.name
+                )
             )
 
         if not acquirer_id and acquirer:

@@ -56,13 +56,10 @@ class PmsAvailabilityPlanBoardRule(models.Model):
         default=True,
     )
 
-    _sql_constraints = [
-        (
-            "date_range",
-            "CHECK (date_to >= date_from)",
-            "The end date must be on or after the start date",
-        ),
-    ]
+    _date_range = models.Constraint(
+        "CHECK (date_to >= date_from)",
+        "The end date must be on or after the start date",
+    )
 
     @api.model
     def _resolve_rules(self, availability_plan_id, pms_property_id, date_from, date_to):

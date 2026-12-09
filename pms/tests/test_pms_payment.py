@@ -222,12 +222,10 @@ class TestPmsPayment(TestPms, AccountTestInvoicingCommon):
         payments nor invoice folios until a chart is loaded on it.
         """
         company = self.pms_property1.company_id
-        if not company.chart_template_id:
-            chart_template = self.env.ref(
-                "l10n_generic_coa.configurable_chart_template",
-                raise_if_not_found=False,
-            ) or self.env["account.chart.template"].search([], limit=1)
-            chart_template.try_loading(company=company, install_demo=False)
+        if not company.chart_template:
+            self.env["account.chart.template"].try_loading(
+                "generic_coa", company=company, install_demo=False
+            )
         journals = self.env["account.journal"].search(
             [("type", "=", "bank"), ("company_id", "=", company.id)]
         )
@@ -289,11 +287,9 @@ class TestPmsPayment(TestPms, AccountTestInvoicingCommon):
         customer = self.env["res.partner"].create({"name": "Customer Test"})
         folio.partner_id = customer
         payment, invoices = self._pay_and_invoice(folio, anonymous, customer)
-        # Reproduce a payment whose partner was corrected without the journal
-        # items being rewritten.
-        payment_no_sync = payment.with_context(skip_account_move_synchronization=True)
-        payment_no_sync.write({"partner_id": customer.id})
-        payment_no_sync.move_id.write({"partner_id": customer.id})
+        # Correcting the partner of a posted payment leaves its journal items
+        # untouched.
+        payment.write({"partner_id": customer.id})
         self.assertEqual(
             payment.move_id.line_ids.partner_id,
             anonymous,
@@ -317,7 +313,7 @@ class TestPmsPayment(TestPms, AccountTestInvoicingCommon):
         invoices.filtered(lambda move: move.state == "draft").action_post()
         company = self.pms_property1.company_id
         writeoff_account = self.env["account.account"].search(
-            [("company_id", "=", company.id), ("account_type", "=", "expense")],
+            [("company_ids", "in", company.id), ("account_type", "=", "expense")],
             limit=1,
         )
         payment = self.env["account.payment"].create(
@@ -360,11 +356,9 @@ class TestPmsPayment(TestPms, AccountTestInvoicingCommon):
             3,
             "The payment should have a liquidity, a counterpart and a write-off item",
         )
-        # Reproduce a payment whose partner was corrected without the journal
-        # items being rewritten.
-        payment_no_sync = payment.with_context(skip_account_move_synchronization=True)
-        payment_no_sync.write({"partner_id": customer.id})
-        payment_no_sync.move_id.write({"partner_id": customer.id})
+        # Correcting the partner of a posted payment leaves its journal items
+        # untouched.
+        payment.write({"partner_id": customer.id})
         self._reconcile_receivable(payment, invoices)
         self.assertEqual(
             payment.move_id.line_ids.partner_id,

@@ -163,9 +163,9 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         Create correct reservation set 3 reservation lines consecutives (nights)
         """
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
-        three_days_later = fields.date.today() + datetime.timedelta(days=3)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
+        three_days_later = fields.Date.today() + datetime.timedelta(days=3)
 
         # ACT & ASSERT
         with self.assertRaises(
@@ -198,9 +198,9 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         (view checkout assertEqual)
         """
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
-        two_days_later = fields.date.today() + datetime.timedelta(days=2)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
+        two_days_later = fields.Date.today() + datetime.timedelta(days=2)
 
         # ACT
         reservation = self.env["pms.reservation"].create(
@@ -243,7 +243,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         the new reservation without a checkout of its own.
         """
         # ARRANGE
-        checkin = fields.date.today() + datetime.timedelta(days=8)
+        checkin = fields.Date.today() + datetime.timedelta(days=8)
         checkout = checkin + datetime.timedelta(days=2)
         folio = self.env["pms.folio"].create(
             {
@@ -296,7 +296,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         both of them have been computed.
         """
         # ARRANGE
-        checkin = fields.date.today() + datetime.timedelta(days=8)
+        checkin = fields.Date.today() + datetime.timedelta(days=8)
 
         # ACT & ASSERT
         with self.assertRaises(
@@ -326,7 +326,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         # reservation should start on checkin day
 
         # ARRANGE
-        today = fields.date.today()
+        today = fields.Date.today()
         checkin = today + datetime.timedelta(days=8)
         checkout = checkin + datetime.timedelta(days=11)
         reservation_vals = {
@@ -356,7 +356,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         date that the checkout date.
         """
         # ARRANGE
-        today = fields.date.today()
+        today = fields.Date.today()
         checkin = today + datetime.timedelta(days=8)
         checkout = checkin + datetime.timedelta(days=11)
         reservation_vals = {
@@ -974,8 +974,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         return self.env["pms.reservation"].create(
             {
                 "adults": 2,
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pricelist_id": self.pricelist1.id,
@@ -1051,7 +1051,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         price_for_two = reservation.reservation_line_ids[0].price
         reservation.adults = 1
         # ACT
-        reservation.checkout = fields.date.today() + datetime.timedelta(days=2)
+        reservation.checkout = fields.Date.today() + datetime.timedelta(days=2)
         # ASSERT
         nights = reservation.reservation_line_ids.sorted("date")
         self.assertEqual(len(nights), 2, "The reservation should hold two nights")
@@ -1098,8 +1098,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         """
         res = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1124,8 +1124,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         # ACT
         res = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "preferred_room_id": self.room1.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1154,8 +1154,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         res = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1183,8 +1183,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         # ARRANGE
         res = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1206,8 +1206,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         # ARRANGE
         res = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1242,8 +1242,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         r1 = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": host.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1280,8 +1280,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "partner_id": self.partner1.id,
                 "room_type_id": self.room_type_double.id,
             }
@@ -1314,8 +1314,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=300),
-                "checkout": fields.date.today() + datetime.timedelta(days=305),
+                "checkin": fields.Date.today() + datetime.timedelta(days=300),
+                "checkout": fields.Date.today() + datetime.timedelta(days=305),
                 "partner_id": self.partner1.id,
                 "room_type_id": self.room_type_double.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1346,15 +1346,15 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
                 "pms_property_id": self.pms_property1.id,
                 "room_type_id": self.room_type_double.id,
                 "availability_plan_id": self.room_type_availability.id,
-                "date_from": fields.date.today() + datetime.timedelta(days=153),
-                "date_to": fields.date.today() + datetime.timedelta(days=153),
+                "date_from": fields.Date.today() + datetime.timedelta(days=153),
+                "date_to": fields.Date.today() + datetime.timedelta(days=153),
             }
         )
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "partner_id": self.partner1.id,
                 "room_type_id": self.room_type_double.id,
                 "pricelist_id": self.pricelist1.id,
@@ -1393,8 +1393,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "agency_id": agency.id,
                 "room_type_id": self.room_type_double.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1439,8 +1439,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "agency_id": agency.id,
                 "room_type_id": self.room_type_double.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1466,8 +1466,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property2.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "partner_id": self.partner_pricelist_property1.id,
                 "room_type_id": self.room_type_property2.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1514,8 +1514,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property2.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "agency_id": agency.id,
                 "room_type_id": self.room_type_property2.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1543,8 +1543,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "partner_id": self.partner1.id,
                 "room_type_id": self.room_type_double.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1634,8 +1634,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         with self.assertRaises(UserError):
             self.env["pms.reservation"].create(
                 {
-                    "checkin": fields.date.today() + datetime.timedelta(days=3),
-                    "checkout": fields.date.today(),
+                    "checkin": fields.Date.today() + datetime.timedelta(days=3),
+                    "checkout": fields.Date.today(),
                     "pms_property_id": self.pms_property1.id,
                     "partner_id": self.host1.id,
                     "room_type_id": self.room_type_double.id,
@@ -1660,8 +1660,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         with self.assertRaises(ValidationError):
             reservation = self.env["pms.reservation"].create(
                 {
-                    "checkin": fields.date.today(),
-                    "checkout": fields.date.today() + datetime.timedelta(days=3),
+                    "checkin": fields.Date.today(),
+                    "checkout": fields.Date.today() + datetime.timedelta(days=3),
                     "pms_property_id": self.pms_property1.id,
                     "partner_id": self.host1.id,
                     "preferred_room_id": self.room1.id,
@@ -1687,8 +1687,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             with self.subTest(hour=hour), self.assertRaises(ValidationError):
                 self.env["pms.reservation"].create(
                     {
-                        "checkin": fields.date.today(),
-                        "checkout": fields.date.today() + datetime.timedelta(days=3),
+                        "checkin": fields.Date.today(),
+                        "checkout": fields.Date.today() + datetime.timedelta(days=3),
                         "pms_property_id": self.pms_property1.id,
                         "partner_id": self.host1.id,
                         "arrival_hour": hour,
@@ -1712,8 +1712,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             with self.subTest(hour=hour), self.assertRaises(ValidationError):
                 self.env["pms.reservation"].create(
                     {
-                        "checkin": fields.date.today(),
-                        "checkout": fields.date.today() + datetime.timedelta(days=3),
+                        "checkin": fields.Date.today(),
+                        "checkout": fields.Date.today() + datetime.timedelta(days=3),
                         "pms_property_id": self.pms_property1.id,
                         "partner_id": self.host1.id,
                         "departure_hour": hour,
@@ -1734,8 +1734,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         self.pms_property1.default_departure_hour = "00:00"
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "pms_property_id": self.pms_property1.id,
                 "partner_id": self.partner1.id,
                 "room_type_id": self.room_type_double.id,
@@ -1797,8 +1797,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         with self.assertRaises(ValidationError):
             self.env["pms.reservation"].create(
                 {
-                    "checkin": fields.date.today(),
-                    "checkout": fields.date.today() + datetime.timedelta(days=3),
+                    "checkin": fields.Date.today(),
+                    "checkout": fields.Date.today() + datetime.timedelta(days=3),
                     "pms_property_id": self.property2.id,
                     "partner_id": self.host1.id,
                     "room_type_id": self.room_type_double.id,
@@ -1823,8 +1823,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=60),
-                "checkout": fields.date.today() + datetime.timedelta(days=65),
+                "checkin": fields.Date.today() + datetime.timedelta(days=60),
+                "checkout": fields.Date.today() + datetime.timedelta(days=65),
                 "pms_property_id": self.pms_property1.id,
                 "partner_id": self.host1.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1832,8 +1832,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
         self.reservation2 = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=60),
-                "checkout": fields.date.today() + datetime.timedelta(days=64),
+                "checkin": fields.Date.today() + datetime.timedelta(days=60),
+                "checkout": fields.Date.today() + datetime.timedelta(days=64),
                 "pms_property_id": self.pms_property1.id,
                 "partner_id": self.host1.id,
                 "folio_id": self.reservation.folio_id.id,
@@ -1858,8 +1858,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=60),
-                "checkout": fields.date.today() + datetime.timedelta(days=65),
+                "checkin": fields.Date.today() + datetime.timedelta(days=60),
+                "checkout": fields.Date.today() + datetime.timedelta(days=65),
                 "pms_property_id": self.pms_property1.id,
                 "partner_id": self.host1.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -1888,8 +1888,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.host1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1936,8 +1936,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=-5),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today() + datetime.timedelta(days=-5),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.host1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -1991,8 +1991,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=5),
-                "checkout": fields.date.today() + datetime.timedelta(days=8),
+                "checkin": fields.Date.today() + datetime.timedelta(days=5),
+                "checkout": fields.Date.today() + datetime.timedelta(days=8),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.host1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -2045,8 +2045,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=1),
-                "checkout": fields.date.today() + datetime.timedelta(days=4),
+                "checkin": fields.Date.today() + datetime.timedelta(days=1),
+                "checkout": fields.Date.today() + datetime.timedelta(days=4),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.host1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -2078,7 +2078,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             }
         )
         partner = self.env["res.partner"].create({"firstname": "Host1"})
-        checkin = fields.date.today() + datetime.timedelta(days=days_to_checkin)
+        checkin = fields.Date.today() + datetime.timedelta(days=days_to_checkin)
         return self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -2267,8 +2267,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "partner_id": host.id,
                 "allowed_checkout": True,
                 "pms_property_id": self.pms_property1.id,
@@ -2460,8 +2460,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=150),
-                "checkout": fields.date.today() + datetime.timedelta(days=152),
+                "checkin": fields.Date.today() + datetime.timedelta(days=150),
+                "checkout": fields.Date.today() + datetime.timedelta(days=152),
                 "agency_id": agency.id,
                 "room_type_id": self.room_type_double.id,
                 "sale_channel_origin_id": self.sale_channel_direct.id,
@@ -2512,8 +2512,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         self.room_type_double.list_price = 25
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=-3),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today() + datetime.timedelta(days=-3),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -2557,8 +2557,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         self.room_type_double.list_price = 50
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=-3),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today() + datetime.timedelta(days=-3),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -2614,8 +2614,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=-3),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today() + datetime.timedelta(days=-3),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "preferred_room_id": self.room1.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -2675,8 +2675,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         self.room_type_double.list_price = 25
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=-3),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today() + datetime.timedelta(days=-3),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -2748,8 +2748,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
 
         self.room_type_double.list_price = 25
-        checkin = fields.date.today() + datetime.timedelta(days=-3)
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today() + datetime.timedelta(days=-3)
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -2823,8 +2823,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         )
 
         self.room_type_double.list_price = 25
-        checkin = fields.date.today() + datetime.timedelta(days=-3)
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today() + datetime.timedelta(days=-3)
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -2877,8 +2877,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         self.pricelist1.cancelation_rule_id = self.cancelation_rule.id
 
         self.room_type_double.list_price = 30
-        checkin = fields.date.today() + datetime.timedelta(days=-3)
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today() + datetime.timedelta(days=-3)
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -2916,8 +2916,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         field and it is checked that it is 'normal'
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         self.partner1 = self.env["res.partner"].create({"firstname": "Ana"})
         folio1 = self.env["pms.folio"].create(
             {
@@ -2956,8 +2956,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         by the number of days of the reservation.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         self.room_type_double.write({"list_price": 30})
         reservation = self.env["pms.reservation"].create(
@@ -2990,8 +2990,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
          Then it is verified that the price of the reservation is equal to 0.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         self.room_type_double.write({"list_price": 30})
         reservation = self.env["pms.reservation"].create(
@@ -3023,8 +3023,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         Then it is verified that the price of the reservation is equal to 0.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         closure_reason = self.env["room.closure.reason"].create(
             {
                 "name": "test closure reason",
@@ -3062,8 +3062,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     #     Then it is verified that the pricelist of the reservation is False.
     #     """
     #     # ARRANGE
-    #     checkin = fields.date.today()
-    #     checkout = fields.date.today() + datetime.timedelta(days=3)
+    #     checkin = fields.Date.today()
+    #     checkout = fields.Date.today() + datetime.timedelta(days=3)
     #     # ACT
     #     reservation = self.env["pms.reservation"].create(
     #         {
@@ -3091,8 +3091,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         Then it is verified that the pricelist of the reservation is False.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         closure_reason = self.env["room.closure.reason"].create(
             {
                 "name": "test closure reason",
@@ -3146,8 +3146,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         reservation1 = self.env["pms.reservation"].create(
             {
                 "room_type_id": self.room_type_double.id,
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "folio_id": folio1.id,
             }
         )
@@ -3170,8 +3170,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         checked that the partner_id field of the reservation is False
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         closure_reason = self.env["room.closure.reason"].create(
             {
                 "name": "test closure reason",
@@ -3208,8 +3208,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         the reservation.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
 
         # ACT
         reservation = self.env["pms.reservation"].create(
@@ -3248,8 +3248,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             }
         )
 
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -3290,8 +3290,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             }
         )
 
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -3328,8 +3328,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
                 "email": "courtney@example.com",
             }
         )
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -3366,8 +3366,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
                 "mobile": "615369231",
             }
         )
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -3407,8 +3407,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
                 "mobile": "60595595",
             }
         )
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -3465,8 +3465,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             }
         )
 
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -3507,8 +3507,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         """
 
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -3574,7 +3574,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
             consumed_on="after",
             pms_property_ids=[self.pms_property1.id],
         )
-        checkin = fields.date.today()
+        checkin = fields.Date.today()
         checkout = checkin + datetime.timedelta(days=11)
         reservation_vals = {
             "checkin": checkin,
@@ -3619,8 +3619,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         closure reason id should raises an exception.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT & ASSERT
         with self.assertRaises(
             ValidationError,
@@ -3646,8 +3646,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         Create a reservation of type out of service and with a closure reason.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
 
         closure_reason = self.env["room.closure.reason"].create(
             {
@@ -3698,7 +3698,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     def test_block_modify_past_out_service_delete_fully_past(self):
         """Out-of-service block fully in the past cannot be deleted."""
         self.pms_property1.block_modify_past_out_service = True
-        today = fields.date.today()
+        today = fields.Date.today()
         reservation = self._create_out_reservation(
             today - datetime.timedelta(days=3),
             today - datetime.timedelta(days=1),
@@ -3710,7 +3710,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     def test_block_modify_past_out_service_cancel_with_future(self):
         """Out-of-service block with past+future days cannot be cancelled."""
         self.pms_property1.block_modify_past_out_service = True
-        today = fields.date.today()
+        today = fields.Date.today()
         reservation = self._create_out_reservation(
             today - datetime.timedelta(days=2),
             today + datetime.timedelta(days=2),
@@ -3722,7 +3722,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     def test_block_modify_past_out_service_unlink_past_line(self):
         """A past day of an out-of-service block cannot be deleted."""
         self.pms_property1.block_modify_past_out_service = True
-        today = fields.date.today()
+        today = fields.Date.today()
         reservation = self._create_out_reservation(
             today - datetime.timedelta(days=2),
             today + datetime.timedelta(days=2),
@@ -3737,7 +3737,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     def test_block_modify_past_out_service_unlink_future_line(self):
         """A future day can be removed to shorten an out-of-service block."""
         self.pms_property1.block_modify_past_out_service = True
-        today = fields.date.today()
+        today = fields.Date.today()
         reservation = self._create_out_reservation(
             today - datetime.timedelta(days=2),
             today + datetime.timedelta(days=2),
@@ -3755,7 +3755,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     def test_block_modify_past_out_service_flag_disabled(self):
         """When the flag is disabled, past out-of-service blocks are deletable."""
         self.pms_property1.block_modify_past_out_service = False
-        today = fields.date.today()
+        today = fields.Date.today()
         reservation = self._create_out_reservation(
             today - datetime.timedelta(days=3),
             today - datetime.timedelta(days=1),
@@ -3767,7 +3767,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
     def test_block_modify_past_out_service_non_out_unaffected(self):
         """Non-out-of-service reservations are not affected by the flag."""
         self.pms_property1.block_modify_past_out_service = True
-        today = fields.date.today()
+        today = fields.Date.today()
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": today - datetime.timedelta(days=3),
@@ -3795,7 +3795,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         """
         # ARRANGE
-        checkin = fields.date.today()
+        checkin = fields.Date.today()
         checkout = checkin + datetime.timedelta(days=3)
         reservation_vals = {
             "checkin": checkin,
@@ -3830,7 +3830,7 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
 
         """
         # ARRANGE
-        checkin = fields.date.today()
+        checkin = fields.Date.today()
         checkout = checkin + datetime.timedelta(days=3)
         reservation_vals = {
             "checkin": checkin,
@@ -4130,8 +4130,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         classes, the reservation is modified correctly.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation_vals = {
             "checkin": checkin,
             "checkout": checkout,
@@ -4163,8 +4163,8 @@ class TestPmsReservations(TestPms, AccountTestInvoicingCommon):
         classes, the reservation raises an error.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation_vals = {
             "checkin": checkin,
             "checkout": checkout,

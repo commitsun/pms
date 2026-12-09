@@ -15,13 +15,13 @@
     <record id="pms_customer_action" model="ir.actions.act_window">
         <field name="name">Customers</field>
         <field name="res_model">res.partner</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('is_agency', '=',False)]</field>
     </record>
     <record id="pms_agency_action" model="ir.actions.act_window">
         <field name="name">Agencies</field>
         <field name="res_model">res.partner</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('is_agency', '=',True)]</field>
         <field
             name="context"
@@ -81,7 +81,7 @@
                     name="agency"
                     string="Agency"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible':[('is_agency','!=',True)]}"
+                    invisible="not is_agency"
                 >
                     <group>
                         <field

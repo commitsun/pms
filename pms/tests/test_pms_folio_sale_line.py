@@ -95,7 +95,7 @@ class TestPmsFolioSaleLine(TestPms):
                         0,
                         False,
                         {
-                            "date": fields.date.today(),
+                            "date": fields.Date.today(),
                             "price": 20,
                             "discount": 10,
                         },
@@ -104,7 +104,7 @@ class TestPmsFolioSaleLine(TestPms):
                         0,
                         False,
                         {
-                            "date": fields.date.today() + datetime.timedelta(days=1),
+                            "date": fields.Date.today() + datetime.timedelta(days=1),
                             "price": 20,
                             "discount": 10,
                         },
@@ -113,7 +113,7 @@ class TestPmsFolioSaleLine(TestPms):
                         0,
                         False,
                         {
-                            "date": fields.date.today() + datetime.timedelta(days=2),
+                            "date": fields.Date.today() + datetime.timedelta(days=2),
                             "price": 20,
                             "discount": 10,
                         },
@@ -1186,8 +1186,8 @@ class TestPmsFolioSaleLine(TestPms):
         """
         # ARRANGE
         self.partner1 = self.env["res.partner"].create({"name": "Alberto"})
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -1221,8 +1221,8 @@ class TestPmsFolioSaleLine(TestPms):
         """
         # ARRANGE
         self.partner1 = self.env["res.partner"].create({"name": "Alberto"})
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         closure_reason = self.env["room.closure.reason"].create(
             {
                 "name": "test closure reason",
@@ -1254,8 +1254,8 @@ class TestPmsFolioSaleLine(TestPms):
         """Return a reservation and the section line generated for it."""
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.env.ref("base.res_partner_12").id,
                 "pms_property_id": self.pms_property1.id,

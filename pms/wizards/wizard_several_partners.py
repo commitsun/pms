@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -27,11 +27,11 @@ class SeveralPartners(models.TransientModel):
     def default_get(self, fields):
         res = super().default_get(fields)
         possibles_customers_ids = self.env["res.partner"].browse(
-            self._context.get("possible_existing_customer_ids")
+            self.env.context.get("possible_existing_customer_ids")
         )
         res.update({"possible_existing_customer_ids": possibles_customers_ids})
         reservation = self.env["pms.reservation"].browse(
-            self._context.get("reservation_id")
+            self.env.context.get("reservation_id")
         )
         if reservation:
             res.update(
@@ -39,7 +39,7 @@ class SeveralPartners(models.TransientModel):
                     "reservation_id": reservation.id,
                 }
             )
-        folio = self.env["pms.folio"].browse(self._context.get("folio_id"))
+        folio = self.env["pms.folio"].browse(self.env.context.get("folio_id"))
         if folio:
             res.update(
                 {
@@ -47,7 +47,7 @@ class SeveralPartners(models.TransientModel):
                 }
             )
         checkin_partner = self.env["pms.checkin.partner"].browse(
-            self._context.get("checkin_partner_id")
+            self.env.context.get("checkin_partner_id")
         )
         if checkin_partner:
             res.update(
@@ -61,14 +61,14 @@ class SeveralPartners(models.TransientModel):
         for record in self:
             if len(record.possible_existing_customer_ids) == 0:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "You must select a client to be able to "
                         "add it to the reservation "
                     )
                 )
             if len(record.possible_existing_customer_ids) > 1:
                 raise ValidationError(
-                    _("Only one customer can be added to the reservation")
+                    self.env._("Only one customer can be added to the reservation")
                 )
             if record.reservation_id:
                 record.reservation_id.partner_id = record.possible_existing_customer_ids

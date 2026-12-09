@@ -4,7 +4,7 @@
 import datetime
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -77,7 +77,6 @@ class PmsReservationLine(models.Model):
         help="The price in a reservation line",
         store=True,
         readonly=False,
-        digits=("Product Price"),
         compute="_compute_price",
     )
     cancel_discount = fields.Float(
@@ -154,13 +153,10 @@ class PmsReservationLine(models.Model):
         store=True,
     )
 
-    def name_get(self):
-        result = []
+    @api.depends("date")
+    def _compute_display_name(self):
         for res in self:
-            date = fields.Date.from_string(res.date)
-            name = f"{date.day}/{date.month}"
-            result.append((res.id, name))
-        return result
+            res.display_name = f"{res.date.day}/{res.date.month}" if res.date else False
 
     # NEW
 
@@ -200,20 +196,7 @@ class PmsReservationLine(models.Model):
         Note: self.ensure_one()
         """
         self.ensure_one()
-
-        pricelist_price = self._get_pricelist_price()
-
-        if self.reservation_id.pricelist_id.discount_policy == "with_discount":
-            return pricelist_price
-
-        if not self.pricelist_item_id:
-            # No pricelist rule found => no discount from pricelist
-            return pricelist_price
-
-        base_price = self._get_pricelist_price_before_discount()
-
-        # negative discounts (= surcharge) are included in the display price
-        return max(base_price, pricelist_price)
+        return self._get_pricelist_price()
 
     def _get_pricelist_price(self):
         """Compute the price given by the pricelist for the given line information.
@@ -232,7 +215,7 @@ class PmsReservationLine(models.Model):
         uom = product.uom_id
         currency = self.currency_id or self.order_id.company_id.currency_id
 
-        price = pricelist_rule._compute_consumption_price(
+        price = pricelist_rule._compute_price(
             product,
             qty,
             uom,
@@ -349,7 +332,7 @@ class PmsReservationLine(models.Model):
                                 line.room_id = reservation.preferred_room_id
                             else:
                                 raise ValidationError(
-                                    _(
+                                    self.env._(
                                         "{room_name}: No room available in "
                                         "{checkin} <-> {checkout}."
                                     ).format(
@@ -383,7 +366,7 @@ class PmsReservationLine(models.Model):
                         )[0]
                     else:
                         raise ValidationError(
-                            _("%s: No room type available")
+                            self.env._("%s: No room type available")
                             % (reservation.room_type_id.name)
                         )
 
@@ -493,7 +476,7 @@ class PmsReservationLine(models.Model):
                 or reservation.reservation_type != "normal"
             ):
                 line.price = 0
-            elif not line.price or self._context.get("force_recompute"):
+            elif not line.price or self.env.context.get("force_recompute"):
                 room_type_id = reservation.room_type_id.id
                 product = self.env["pms.room.type"].browse(room_type_id).product_id
                 self.env["res.partner"].browse(reservation.partner_id.id)
@@ -554,7 +537,7 @@ class PmsReservationLine(models.Model):
                         )
                     ):
                         raise ValidationError(
-                            _(
+                            self.env._(
                                 "There is no availability for the room "
                                 "type {room_type} on {date}"
                             ).format(
@@ -645,7 +628,7 @@ class PmsReservationLine(models.Model):
                 and line.date < today
             ):
                 raise UserError(
-                    _(
+                    self.env._(
                         "You cannot delete a day of an out-of-service block "
                         "that is already in the past."
                     )
@@ -675,7 +658,7 @@ class PmsReservationLine(models.Model):
                 )
             )
         ):
-            raise ValidationError(_("Blocked reservations can't be modified"))
+            raise ValidationError(self.env._("Blocked reservations can't be modified"))
         res = super().write(vals)
         if vals.get("room_id"):
             self._check_room_capacity()
@@ -705,7 +688,7 @@ class PmsReservationLine(models.Model):
                 reservation.adults, reservation.children, room.extra_beds_allowed
             ):
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The room %(room)s can't hold %(adults)s adults and "
                         "%(children)s children (capacity: %(capacity)s, "
                         "children places: %(children_capacity)s) "
@@ -727,14 +710,16 @@ class PmsReservationLine(models.Model):
                 lambda r, record=record: r.date == record.date and r.id != record.id
             )
             if duplicated:
-                raise ValidationError(_("Duplicated reservation line date"))
+                raise ValidationError(self.env._("Duplicated reservation line date"))
 
     @api.constrains("date")
     def _check_past_reservations(self):
         for record in self:
             if record.pms_property_id.block_create_past_reservations:
                 if record.date < fields.Date.today():
-                    raise ValidationError(_("You can't create past reservations"))
+                    raise ValidationError(
+                        self.env._("You can't create past reservations")
+                    )
 
     @api.constrains("room_id")
     def _check_room_class_compatibility(self):
@@ -751,7 +736,7 @@ class PmsReservationLine(models.Model):
                 incompatible_class = True
         if incompatible_class:
             raise ValidationError(
-                _(
+                self.env._(
                     "The '%(incompatible_class)s' is not compatible with the "
                     "reservation type class '%(reservation_class)s'. Please select "
                     "a compatible class room for this reservation."

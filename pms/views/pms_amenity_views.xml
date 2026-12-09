@@ -78,7 +78,7 @@
                 <field name="pms_amenity_type_id" select="1" />
                 <!-- <field name="list_price" string="ty rate" /> -->
                 <newline />
-                <group expand="0" string="Group By...">
+                <group>
                     <!-- <filter name="categ_id" string="Catagory"
                         icon="terp-stock_symbol-selection" domain="[]"
                         context="{'group_by':'categ_id'}" /> -->
@@ -90,19 +90,19 @@
         <field name="name">pms.room_amenity_list</field>
         <field name="model">pms.amenity</field>
         <field name="arch" type="xml">
-            <tree name="Room Amenities">
+            <list name="Room Amenities">
                 <field name="name" />
                 <field name="pms_amenity_type_id" select="1" />
                 <field name="default_code" />
                 <field name="is_add_code_room_name" />
                 <!-- <field name="list_price" string="Ty rate" invisible="1" /> -->
-            </tree>
+            </list>
         </field>
     </record>
     <record model="ir.actions.act_window" id="action_pms_room_amenity_view_form">
         <field name="name">Room Amenities</field>
         <field name="res_model">pms.amenity</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="pms_amenity_view_list" />
     </record>
     <menuitem

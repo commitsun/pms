@@ -14,13 +14,13 @@
                 />
             </xpath>
             <xpath
-                expr="//field[@name='inbound_payment_method_line_ids']/tree/field[@name='name']"
+                expr="//field[@name='inbound_payment_method_line_ids']/list/field[@name='name']"
                 position="after"
             >
                 <field name="allowed_on_pms" optional="show" />
             </xpath>
             <xpath
-                expr="//field[@name='outbound_payment_method_line_ids']/tree/field[@name='name']"
+                expr="//field[@name='outbound_payment_method_line_ids']/list/field[@name='name']"
                 position="after"
             >
                 <field name="allowed_on_pms" optional="show" />

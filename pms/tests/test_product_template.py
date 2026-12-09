@@ -46,8 +46,8 @@ class TestProductTemplate(TestPms):
             per_day=True,
             consumed_on="after",
         )
-        date_checkin = fields.date.today()
-        date_checkout = fields.date.today() + datetime.timedelta(days=1)
+        date_checkin = fields.Date.today()
+        date_checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -80,8 +80,8 @@ class TestProductTemplate(TestPms):
             per_day=True,
             consumed_on="before",
         )
-        date_checkin = fields.date.today()
-        date_checkout = fields.date.today() + datetime.timedelta(days=1)
+        date_checkin = fields.Date.today()
+        date_checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -116,8 +116,8 @@ class TestProductTemplate(TestPms):
         )
         # The daily limit is configured per property
         board_service.with_context(property=self.pms_property1.id).daily_limit = 2
-        date_checkin = fields.date.today()
-        date_checkout = fields.date.today() + datetime.timedelta(days=1)
+        date_checkin = fields.Date.today()
+        date_checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -153,8 +153,8 @@ class TestProductTemplate(TestPms):
         )
         # The daily limit is configured per property
         board_service.with_context(property=self.pms_property1.id).daily_limit = 2
-        date_checkin = fields.date.today()
-        date_checkout = fields.date.today() + datetime.timedelta(days=1)
+        date_checkin = fields.Date.today()
+        date_checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
@@ -193,8 +193,8 @@ class TestProductTemplate(TestPms):
         )
         # The daily limit is configured per property
         board_service.with_context(property=self.pms_property1.id).daily_limit = 1
-        date_checkin = fields.date.today()
-        date_checkout = fields.date.today() + datetime.timedelta(days=1)
+        date_checkin = fields.Date.today()
+        date_checkout = fields.Date.today() + datetime.timedelta(days=1)
         # ACT & ASSERT
         with self.assertRaises(
             ValidationError, msg="Reservation created but it shouldn't"
@@ -234,8 +234,8 @@ class TestProductTemplate(TestPms):
         # ACT
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "room_type_id": self.room_type.id,
                 "pms_property_id": self.pms_property1.id,
                 "partner_id": self.partner.id,

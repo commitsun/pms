@@ -4,7 +4,7 @@
 {
     "name": "PMS (Property Management System)",
     "summary": "A property management system",
-    "version": "16.0.7.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Beta",
     "category": "Generic Modules/Property Management System",
     "website": "https://github.com/OCA/pms",
@@ -24,6 +24,7 @@
         "partner_contact_gender",
         "partner_contact_birthdate",
         "partner_contact_nationality",
+        "partner_mobile",
         "web_timeline",
         "analytic",
         "account",
@@ -100,7 +101,6 @@
         # "views/account_analytic_line_views.xml",
         "views/res_partner_category.xml",
         "views/res_country_views.xml",
-        "views/payment_templates.xml",
     ],
     "demo": [
         "demo/pms_master_data_no_update.xml",
@@ -108,18 +108,7 @@
         "demo/pms_folio.xml",
         "demo/pms_reservation.xml",
     ],
-    "qweb": [
-        "static/src/xml/reservation_group_button_views.xml",
-    ],
-    "external_dependencies": {
-        "python": [
-            "openupgradelib",
-        ],
-    },
     "assets": {
-        "web.assets_frontend": [
-            "pms/static/src/js/payment_form.js",
-        ],
         "web.assets_backend": [
             "pms/static/src/views/inventory_rule_list.esm.js",
             "pms/static/src/views/inventory_rule_list.xml",

@@ -22,7 +22,7 @@ class PortalFolio(CustomerPortal):
                         ("partner_id", "=", partner.id),
                     ]
                 )
-                if Folio.check_access_rights("read", raise_exception=False)
+                if Folio.has_access("read")
                 else 0
             )
         return values
@@ -173,45 +173,40 @@ class PortalFolio(CustomerPortal):
 
 
 class PaymentPortal(payment_portal.PaymentPortal):
-    @http.route("/my/folios/<int:folio_id>/transaction", type="json", auth="public")
-    def portal_folio_transaction(self, pms_folio_id, access_token, **kwargs):
+    @http.route("/my/folios/<int:folio_id>/transaction", type="jsonrpc", auth="public")
+    def portal_folio_transaction(self, folio_id, access_token, **kwargs):
         """Create a draft transaction and return its processing values.
 
-        :param int pms_folio_id: The folio to pay, as a `pms.folio` id
+        :param int folio_id: The folio to pay, as a `pms.folio` id
         :param str access_token: The access token used to authenticate the request
         :param dict kwargs: Locally unused data passed to `_create_transaction`
         :return: The mandatory values for the processing of the transaction
         :rtype: dict
-        :raise: ValidationError if the invoice id or the access token is invalid
+        :raise: ValidationError if the folio id or the access token is invalid
         """
-        # Check the order id and the access token
         try:
             folio_sudo = self._document_check_access(
-                "pms.folio", pms_folio_id, access_token
+                "pms.folio", folio_id, access_token
             )
         except MissingError as error:
             raise error
         except AccessError as error:
             raise ValidationError(_("The access token is invalid.")) from error
 
+        self._validate_transaction_kwargs(kwargs)
         kwargs.update(
             {
                 "reference_prefix": None,
-                # Allow the reference to be computed based on the order
+                "currency_id": folio_sudo.currency_id.id,
                 "partner_id": (
                     folio_sudo.partner_id.id
                     if folio_sudo.partner_id
-                    else self.env.ref("pms.various_pms_partner").id
+                    else request.env.ref("pms.various_pms_partner").id
                 ),
-                "pms_folio_id": pms_folio_id,
-                # Include the Folio to allow Subscriptions tokenizing the tx
             }
         )
-        kwargs.pop(
-            "custom_create_values", None
-        )  # Don't allow passing arbitrary create values
         tx_sudo = self._create_transaction(
-            custom_create_values={"folio_ids": [Command.set([pms_folio_id])]},
+            custom_create_values={"folio_ids": [Command.set([folio_id])]},
             **kwargs,
         )
 
@@ -278,51 +273,49 @@ class PaymentPortal(payment_portal.PaymentPortal):
             *args, amount=amount, access_token=access_token, **kwargs
         )
 
-    def _get_custom_rendering_context_values(self, pms_folio_id=None, **kwargs):
-        """Override of payment to add the sale order id in the custom
-        rendering context values.
+    def _get_extra_payment_form_values(
+        self, pms_folio_id=None, access_token=None, **kwargs
+    ):
+        """Override of payment to reroute the payment flow to the folio.
 
-        :param int sale_order_id: The sale order for which a payment
-        id made, as a `sale.order` id
+        The generic transaction route only accepts whitelisted parameters, so
+        the folio travels in the URL of its own transaction route, which links
+        the transaction to it.
+
+        :param str pms_folio_id: The folio for which a payment is made, as a
+            `pms.folio` id
+        :param str access_token: The portal or payment access token,
+            respectively if we are in a portal or payment link flow
         :return: The extended rendering context values
         :rtype: dict
         """
-        rendering_context_values = super()._get_custom_rendering_context_values(
-            pms_folio_id=pms_folio_id, **kwargs
+        form_values = super()._get_extra_payment_form_values(
+            pms_folio_id=pms_folio_id, access_token=access_token, **kwargs
         )
         if pms_folio_id:
-            rendering_context_values["pms_folio_id"] = pms_folio_id
-
-        return rendering_context_values
-
-    def _create_transaction(
-        self, *args, pms_folio_id=None, custom_create_values=None, **kwargs
-    ):
-        """Override of payment to add the sale order id in the custom create values.
-
-        :param int sale_order_id: The sale order for which a payment id made,
-        as a `sale.order` id
-        :param dict custom_create_values: Additional create values overwriting
-        the default ones
-        :return: The result of the parent method
-        :rtype: recordset of `payment.transaction`
-        """
-        if pms_folio_id:
-            if custom_create_values is None:
-                custom_create_values = {}
-            # As this override is also called if the flow is initiated
-            # from sale or website_sale, we
-            # need not to override whatever value these modules could have already set
-            if (
-                "folio_ids" not in custom_create_values
-            ):  # We are in the payment module's flow
-                custom_create_values["folio_ids"] = [Command.set([int(pms_folio_id)])]
-        return super()._create_transaction(
-            *args,
-            pms_folio_id=pms_folio_id,
-            custom_create_values=custom_create_values,
-            **kwargs,
-        )
+            pms_folio_id = self._cast_as_int(pms_folio_id)
+            try:  # Check document access against what could be a portal access token.
+                folio_sudo = self._document_check_access(
+                    "pms.folio", pms_folio_id, access_token
+                )
+            except (
+                AccessError
+            ):  # A payment access token computed on the payment context.
+                if not payment_utils.check_access_token(
+                    access_token,
+                    kwargs.get("partner_id"),
+                    kwargs.get("amount"),
+                    kwargs.get("currency_id"),
+                ):
+                    raise
+                folio_sudo = request.env["pms.folio"].sudo().browse(pms_folio_id)
+            form_values.update(
+                {
+                    "transaction_route": f"/my/folios/{pms_folio_id}/transaction",
+                    "access_token": folio_sudo._portal_ensure_token(),
+                }
+            )
+        return form_values
 
 
 class PortalReservation(CustomerPortal):
@@ -337,7 +330,7 @@ class PortalReservation(CustomerPortal):
                         ("partner_id", "=", partner.id),
                     ]
                 )
-                if Reservation.check_access_rights("read", raise_exception=False)
+                if Reservation.has_access("read")
                 else 0
             )
         return values

@@ -91,10 +91,10 @@ class TestPmsMultiproperty(TestPms):
                 "availability_plan_id": self.availability_plan1.id,
                 "room_type_id": self.room_type1.id,
                 "date_from": (
-                    fields.datetime.today() + datetime.timedelta(days=1)
+                    datetime.datetime.today() + datetime.timedelta(days=1)
                 ).date(),
                 "date_to": (
-                    fields.datetime.today() + datetime.timedelta(days=1)
+                    datetime.datetime.today() + datetime.timedelta(days=1)
                 ).date(),
                 "closed": True,
                 "pms_property_id": self.pms_property1.id,
@@ -107,10 +107,10 @@ class TestPmsMultiproperty(TestPms):
                 "availability_plan_id": self.availability_plan1.id,
                 "room_type_id": self.room_type1.id,
                 "date_from": (
-                    fields.datetime.today() + datetime.timedelta(days=1)
+                    datetime.datetime.today() + datetime.timedelta(days=1)
                 ).date(),
                 "date_to": (
-                    fields.datetime.today() + datetime.timedelta(days=1)
+                    datetime.datetime.today() + datetime.timedelta(days=1)
                 ).date(),
                 "pms_property_id": self.pms_property2.id,
             }
@@ -125,9 +125,9 @@ class TestPmsMultiproperty(TestPms):
                 # ACT
                 pms_property = self.env["pms.property"].browse(p["property"])
                 pms_property = pms_property.with_context(
-                    checkin=fields.date.today(),
+                    checkin=fields.Date.today(),
                     checkout=(
-                        fields.datetime.today() + datetime.timedelta(days=2)
+                        datetime.datetime.today() + datetime.timedelta(days=2)
                     ).date(),
                     room_type_id=self.room_type1.id,
                     pricelist_id=self.pricelist2.id,
@@ -244,10 +244,10 @@ class TestPmsMultiproperty(TestPms):
                 "availability_plan_id": self.availability_plan1.id,
                 "room_type_id": self.room_type1.id,
                 "date_from": (
-                    fields.datetime.today() + datetime.timedelta(days=2)
+                    datetime.datetime.today() + datetime.timedelta(days=2)
                 ).date(),
                 "date_to": (
-                    fields.datetime.today() + datetime.timedelta(days=2)
+                    datetime.datetime.today() + datetime.timedelta(days=2)
                 ).date(),
                 "closed": True,
                 "pms_property_id": self.pms_property1.id,
@@ -302,8 +302,8 @@ class TestPmsMultiproperty(TestPms):
         with self.assertRaisesRegex(UserError, "board_service_id"):
             self.env["pms.reservation"].create(
                 {
-                    "checkin": fields.date.today(),
-                    "checkout": fields.date.today() + datetime.timedelta(days=1),
+                    "checkin": fields.Date.today(),
+                    "checkout": fields.Date.today() + datetime.timedelta(days=1),
                     "pms_property_id": self.pms_property1.id,
                     "room_type_id": room_type.id,
                     "partner_name": "Guest",
@@ -328,8 +328,8 @@ class TestPmsMultiproperty(TestPms):
                     "availability_plan_id": self.availability_plan1.id,
                     "pms_property_id": self.pms_property1.id,
                     "board_service_id": board_service.id,
-                    "date_from": fields.date.today(),
-                    "date_to": fields.date.today(),
+                    "date_from": fields.Date.today(),
+                    "date_to": fields.Date.today(),
                 }
             )
 
@@ -490,8 +490,8 @@ class TestPmsMultiproperty(TestPms):
         )
         self.reservation1 = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "pms_property_id": self.pms_property1.id,
                 "partner_id": host1.id,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,

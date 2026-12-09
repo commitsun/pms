@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools.safe_eval import safe_eval
 
@@ -54,4 +54,4 @@ class AdvancedFiltersWizard(models.TransientModel):
             actions[self.pms_model_name]["domain"] = domain
             return actions[self.pms_model_name]
         else:
-            raise UserError(_("You must add filters to perform the search"))
+            raise UserError(self.env._("You must add filters to perform the search"))

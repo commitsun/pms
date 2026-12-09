@@ -132,8 +132,8 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
         """
 
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = (fields.datetime.today() + datetime.timedelta(days=4)).date()
+        checkin = fields.Date.today()
+        checkout = (datetime.datetime.today() + datetime.timedelta(days=4)).date()
         test_rooms_double_rooms = self.env["pms.room"].search(
             [("pms_property_id", "=", self.pms_property3.id)]
         )
@@ -169,8 +169,8 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
         """
 
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = (fields.datetime.today() + datetime.timedelta(days=4)).date()
+        checkin = fields.Date.today()
+        checkout = (datetime.datetime.today() + datetime.timedelta(days=4)).date()
         test_rooms_double_rooms = self.env["pms.room"].search(
             [("pms_property_id", "=", self.pms_property3.id)]
         )
@@ -220,8 +220,8 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
         )
         # ACT
         pms_property = self.pms_property3.with_context(
-            checkin=fields.date.today(),
-            checkout=(fields.datetime.today() + datetime.timedelta(days=4)).date(),
+            checkin=fields.Date.today(),
+            checkout=(datetime.datetime.today() + datetime.timedelta(days=4)).date(),
             room_type_id=self.test_room_type_double.id,
         )
         result = pms_property.free_room_ids
@@ -254,10 +254,10 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
                 "availability_plan_id": self.test_room_type_availability1.id,
                 "room_type_id": self.test_room_type_double.id,
                 "date_from": (
-                    fields.datetime.today() + datetime.timedelta(days=2)
+                    datetime.datetime.today() + datetime.timedelta(days=2)
                 ).date(),
                 "date_to": (
-                    fields.datetime.today() + datetime.timedelta(days=2)
+                    datetime.datetime.today() + datetime.timedelta(days=2)
                 ).date(),
                 "closed": True,  # <- (1/2)
                 "pms_property_id": self.pms_property3.id,
@@ -265,8 +265,8 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
         )
         # ACT
         pms_property = self.pms_property3.with_context(
-            checkin=fields.date.today(),
-            checkout=(fields.datetime.today() + datetime.timedelta(days=4)).date(),
+            checkin=fields.Date.today(),
+            checkout=(datetime.datetime.today() + datetime.timedelta(days=4)).date(),
             # room_type_id=False, # <-  (2/2)
             pricelist_id=self.pricelist2.id,
         )
@@ -305,14 +305,14 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
             {
                 "availability_plan_id": self.test_room_type_availability1.id,
                 "room_type_id": self.test_room_type_double.id,
-                "date_from": fields.date.today(),
-                "date_to": fields.date.today(),
+                "date_from": fields.Date.today(),
+                "date_to": fields.Date.today(),
                 "pms_property_id": self.pms_property3.id,
             }
         )
 
-        checkin = fields.date.today()
-        checkout = (fields.datetime.today() + datetime.timedelta(days=4)).date()
+        checkin = fields.Date.today()
+        checkout = (datetime.datetime.today() + datetime.timedelta(days=4)).date()
 
         test_cases = [
             {
@@ -427,10 +427,10 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
                 "availability_plan_id": self.test_room_type_availability1.id,
                 "room_type_id": self.test_room_type_double.id,
                 "date_from": (
-                    fields.datetime.today() + datetime.timedelta(days=2)
+                    datetime.datetime.today() + datetime.timedelta(days=2)
                 ).date(),
                 "date_to": (
-                    fields.datetime.today() + datetime.timedelta(days=2)
+                    datetime.datetime.today() + datetime.timedelta(days=2)
                 ).date(),
                 "closed": True,
                 "pms_property_id": self.pms_property3.id,
@@ -469,7 +469,7 @@ class TestPmsRoomTypeAvailabilityRules(TestPms):
         on the OTAs.
         """
         # ARRANGE
-        checkin = fields.date.today() + datetime.timedelta(days=1)
+        checkin = fields.Date.today() + datetime.timedelta(days=1)
         checkout = checkin + datetime.timedelta(days=1)
         reservation = self.env["pms.reservation"].create(
             {

@@ -80,8 +80,8 @@ class TestPmsService(TestPms):
         # ACT
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -127,8 +127,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -176,8 +176,8 @@ class TestPmsService(TestPms):
         )
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -236,8 +236,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -280,8 +280,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -339,8 +339,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -415,8 +415,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -475,8 +475,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -547,8 +547,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,
@@ -614,8 +614,8 @@ class TestPmsService(TestPms):
 
         self.reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "room_type_id": self.room_type_double.id,
                 "partner_id": self.partner1.id,
                 "pms_property_id": self.pms_property1.id,

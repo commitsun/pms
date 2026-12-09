@@ -1,6 +1,6 @@
 # Copyright 2017  Dario Lodeiros
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class AccountPayment(models.Model):
@@ -79,8 +79,12 @@ class AccountPayment(models.Model):
             elif not rec.folio_ids:
                 rec.folio_ids = False
 
-    def _prepare_move_line_default_vals(self, write_off_line_vals=None):
-        line_vals_list = super()._prepare_move_line_default_vals(write_off_line_vals)
+    def _prepare_move_line_default_vals(
+        self, write_off_line_vals=None, force_balance=None
+    ):
+        line_vals_list = super()._prepare_move_line_default_vals(
+            write_off_line_vals=write_off_line_vals, force_balance=force_balance
+        )
         if self.folio_ids:
             for line in line_vals_list:
                 line.update(
@@ -115,7 +119,9 @@ class AccountPayment(models.Model):
                 continue
             # partner_id is protected by the fiscal lock date: skip locked
             # entries instead of breaking the reconciliation for the user.
-            lock_date = payment.company_id._get_user_fiscal_lock_date()
+            lock_date = payment.company_id._get_user_fiscal_lock_date(
+                payment.move_id.journal_id
+            )
             if payment.move_id.date and payment.move_id.date <= lock_date:
                 continue
             # Every journal item of the entry, write-off lines included: writing
@@ -137,7 +143,9 @@ class AccountPayment(models.Model):
                 if downpayment_invoices.state == "posted":
                     default_values_list = [
                         {
-                            "ref": _(f"Reversal of: {move.name + ' - ' + move.ref}"),
+                            "ref": self.env._(
+                                f"Reversal of: {move.name + ' - ' + move.ref}"
+                            ),
                         }
                         for move in downpayment_invoices
                     ]

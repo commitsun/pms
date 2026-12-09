@@ -14,6 +14,12 @@ INVALID_HOURS = [
 
 class TestPms(common.TransactionCase):
     @classmethod
+    def setup_independent_user(cls):
+        """Keep the superuser in the classes mixing in the accounting commons,
+        which would switch to a user with only the accounting groups."""
+        return None
+
+    @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.availability_plan1 = cls.env["pms.availability.plan"].create(

@@ -1,6 +1,6 @@
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -15,16 +15,16 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
             ("split", "Split reservation"),
             ("join", "Join reservation"),
         ],
-        default=lambda self: self._context.get("default_operation")
-        if self._context.get("default_operation")
+        default=lambda self: self.env.context.get("default_operation")
+        if self.env.context.get("default_operation")
         else "swap",
     )
     reservation_id = fields.Many2one(
         string="Reservation",
         default=lambda self: self.env["pms.reservation"]
-        .browse(self._context.get("active_id"))
+        .browse(self.env.context.get("active_id"))
         .id
-        if self._context.get("active_id")
+        if self.env.context.get("active_id")
         else False,
         comodel_name="pms.reservation",
     )
@@ -32,18 +32,18 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
         string="Check In",
         help="Checkin in reservation",
         default=lambda self: self.env["pms.reservation"]
-        .browse(self._context.get("active_id"))
+        .browse(self.env.context.get("active_id"))
         .checkin
-        if self._context.get("active_id")
+        if self.env.context.get("active_id")
         else False,
     )
     checkout = fields.Date(
         string="Check Out",
         help="checkout in reservation",
         default=lambda self: self.env["pms.reservation"]
-        .browse(self._context.get("active_id"))
+        .browse(self.env.context.get("active_id"))
         .checkout
-        if self._context.get("active_id")
+        if self.env.context.get("active_id")
         else False,
     )
     reservation_ids = fields.Many2many(
@@ -55,11 +55,11 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
     )
     room_source = fields.Many2one(
         default=lambda self: self.env["pms.reservation"]
-        .browse(self._context.get("active_id"))
+        .browse(self.env.context.get("active_id"))
         .preferred_room_id
-        if self._context.get("active_id")
+        if self.env.context.get("active_id")
         and not self.env["pms.reservation"]
-        .browse(self._context.get("active_id"))
+        .browse(self.env.context.get("active_id"))
         .splitted
         else False,
         comodel_name="pms.room",
@@ -211,14 +211,14 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
     @api.model
     def reservation_split(self, reservation, date, room):
         if not reservation:
-            raise UserError(_("Invalid reservation"))
+            raise UserError(self.env._("Invalid reservation"))
         if not reservation or not reservation.reservation_line_ids.filtered(
             lambda x: x.date == date
         ):
-            raise UserError(_("Invalid date for reservation line "))
+            raise UserError(self.env._("Invalid date for reservation line "))
 
         if not self.browse(room.id):
-            raise UserError(_("The room does not exist"))
+            raise UserError(self.env._("The room does not exist"))
         pms_property = reservation.pms_property_id.with_context(
             checkin=date,
             checkout=(
@@ -233,7 +233,7 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
         rooms_available = pms_property.free_room_ids
 
         if room not in rooms_available:
-            raise UserError(_("The room is not available"))
+            raise UserError(self.env._("The room is not available"))
 
         reservation.reservation_line_ids.filtered(
             lambda x: x.date == date
@@ -259,7 +259,7 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
             ):
                 line.room_id = room.id
         else:
-            raise UserError(_(f"Room {room.name} not available."))
+            raise UserError(self.env._(f"Room {room.name} not available."))
 
     @api.model
     def reservations_swap(self, checkin, checkout, source, target):
@@ -271,7 +271,9 @@ class ReservationSplitJoinSwapWizard(models.TransientModel):
             [("room_id", "=", source), ("date", "in", dates)]
         )
         if not lines:
-            raise UserError(_("There's no reservations lines with provided room"))
+            raise UserError(
+                self.env._("There's no reservations lines with provided room")
+            )
 
         for date_iterator in dates:
             line_room_source = self.env["pms.reservation.line"].search(

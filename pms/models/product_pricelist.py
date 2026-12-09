@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -34,6 +34,7 @@ class ProductPricelist(models.Model):
         string="Company",
         help="Company to which the pricelist belongs",
         index=True,
+        default=False,
     )
     cancelation_rule_id = fields.Many2one(
         string="Cancelation Policy",
@@ -123,67 +124,18 @@ class ProductPricelist(models.Model):
             )
         return domain
 
-    def _compute_price_rule(self, products, qty, uom=None, date=False, **kwargs):
-        """Inherit the method to add the consumption date logic
-        if consuption_date is passed as a parameter in kwargs
-        fork the method to get the items to apply the rules
+    def _compute_price_rule(self, products, quantity, **kwargs):
+        """Price at a consumption date (``consumption_date`` in kwargs), which
+        needs the property the rules are restricted to. The rules applicable
+        are filtered by both in _get_applicable_rules_domain, and the pricelist
+        is passed down to the price of the rule (occupancy, derived prices).
         """
-        consumption_date = kwargs.get("consumption_date")
-        if not consumption_date:
-            return super()._compute_price_rule(
-                products, qty, uom=uom, date=date, **kwargs
-            )
-        self.ensure_one()
-        if not products:
-            return {}
-
-        if not date:
-            # Used to fetch pricelist rules and currency rates
-            date = fields.Datetime.now()
-
-        pms_property_id = kwargs.get("pms_property_id")
-        if not pms_property_id:
-            raise ValidationError(_("Property is required in pms context"))
-
-        # Fetch all rules potentially matching specified products/templates/categories
-        # and date
-        rules = self._get_applicable_rules(products, date, **kwargs)
-
-        results = {}
-        for product in products:
-            suitable_rule = self.env["product.pricelist.item"]
-
-            product_uom = product.uom_id
-            target_uom = (
-                uom or product_uom
-            )  # If no uom is specified, fall back on the product uom
-
-            # Compute quantity in product uom because pricelist rules are specified
-            # w.r.t product default UoM (min_quantity, price_surchage, ...)
-            if target_uom != product_uom:
-                qty_in_product_uom = target_uom._compute_quantity(
-                    qty, product_uom, raise_if_failure=False
-                )
-            else:
-                qty_in_product_uom = qty
-
-            for rule in rules:
-                if rule._is_applicable_for(product, qty_in_product_uom):
-                    suitable_rule = rule
-                    break
-
+        if kwargs.get("consumption_date"):
+            self.ensure_one()
+            if not kwargs.get("pms_property_id"):
+                raise ValidationError(self.env._("Property is required in pms context"))
             kwargs["pricelist"] = self
-            price = suitable_rule._compute_consumption_price(
-                product=product,
-                quantity=qty,
-                uom=target_uom,
-                date=date,
-                currency=self.currency_id,
-                **kwargs,
-            )
-            results[product.id] = (price, suitable_rule.id)
-
-        return results
+        return super()._compute_price_rule(products, quantity, **kwargs)
 
     def _is_pms_usable(self, pms_property):
         """Return whether the pricelist can be used in the given property.
@@ -209,14 +161,14 @@ class ProductPricelist(models.Model):
             default = record.default_board_service_id
             if default == room_only:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Room Only can't be the default board service, "
                         "leave the default empty instead"
                     )
                 )
             if default and default not in record.board_service_ids:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The default board service of %s must be one of "
                         "its board services"
                     )
@@ -224,7 +176,9 @@ class ProductPricelist(models.Model):
                 )
             if not default and room_only not in record.board_service_ids:
                 raise ValidationError(
-                    _("%s doesn't sell Room Only, so it needs a default board service")
+                    self.env._(
+                        "%s doesn't sell Room Only, so it needs a default board service"
+                    )
                     % record.name
                 )
 
@@ -249,7 +203,7 @@ class ProductPricelist(models.Model):
         for record in self:
             if record.is_pms_available and not record.availability_plan_id:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "If the pricelist is available in the PMS, "
                         "you must select an availability plan"
                     )

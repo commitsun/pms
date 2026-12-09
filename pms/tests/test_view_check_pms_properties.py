@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from unittest.mock import patch
 
-from odoo import fields
+from odoo.orm.fields_relational import _Relational
 from odoo.tests import common
 
 from odoo.addons.multi_pms_properties import _description_domain
@@ -35,11 +35,9 @@ class TestViewCheckPmsProperties(common.TransactionCase):
 
     def test_views_validate_with_injected_property_domain(self):
         with (
+            patch.object(_Relational, "check_pms_properties", False, create=True),
             patch.object(
-                fields._Relational, "check_pms_properties", False, create=True
-            ),
-            patch.object(
-                fields._Relational,
+                _Relational,
                 "_description_domain",
                 _description_domain,
                 create=True,

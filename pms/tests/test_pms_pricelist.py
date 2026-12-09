@@ -18,7 +18,7 @@ class TestPmsPricelist(TestPms):
             {
                 "name": "Property_2",
                 "company_id": cls.env.ref("base.main_company").id,
-                "default_pricelist_id": cls.env.ref("product.list0").id,
+                "default_pricelist_id": cls.env.ref("pms.main_pms_pricelist").id,
             }
         )
 
@@ -26,7 +26,7 @@ class TestPmsPricelist(TestPms):
             {
                 "name": "Property_3",
                 "company_id": cls.env.ref("base.main_company").id,
-                "default_pricelist_id": cls.env.ref("product.list0").id,
+                "default_pricelist_id": cls.env.ref("pms.main_pms_pricelist").id,
             }
         )
 
@@ -85,8 +85,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the SALE date.
         """
         # ARRANGE
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -132,8 +132,8 @@ class TestPmsPricelist(TestPms):
         item created previously according to the SALE date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=1)
-        date_to = fields.date.today() + datetime.timedelta(days=1)
+        date_from = fields.Date.today() + datetime.timedelta(days=1)
+        date_to = fields.Date.today() + datetime.timedelta(days=1)
         not_expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -180,8 +180,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the CONSUMPTION date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=2)
-        date_to = fields.date.today() + datetime.timedelta(days=2)
+        date_from = fields.Date.today() + datetime.timedelta(days=2)
+        date_to = fields.Date.today() + datetime.timedelta(days=2)
         expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -224,8 +224,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the CONSUMPTION date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=2)
-        date_to = fields.date.today() + datetime.timedelta(days=2)
+        date_from = fields.Date.today() + datetime.timedelta(days=2)
+        date_to = fields.Date.today() + datetime.timedelta(days=2)
         not_expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -272,8 +272,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the SALE date.
         """
         # ARRANGE
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -319,8 +319,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the SALE date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=1)
-        date_to = fields.date.today() + datetime.timedelta(days=1)
+        date_from = fields.Date.today() + datetime.timedelta(days=1)
+        date_to = fields.Date.today() + datetime.timedelta(days=1)
         not_expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -366,8 +366,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the CONSUMPTION date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=1)
-        date_to = fields.date.today() + datetime.timedelta(days=1)
+        date_from = fields.Date.today() + datetime.timedelta(days=1)
+        date_to = fields.Date.today() + datetime.timedelta(days=1)
         expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -409,8 +409,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the CONSUMPTION date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=2)
-        date_to = fields.date.today() + datetime.timedelta(days=2)
+        date_from = fields.Date.today() + datetime.timedelta(days=2)
+        date_to = fields.Date.today() + datetime.timedelta(days=2)
         not_expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -455,8 +455,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the SALE date.
         """
         # ARRANGE
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -502,8 +502,8 @@ class TestPmsPricelist(TestPms):
         item created previously according to the SALE date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=1)
-        date_to = fields.date.today() + datetime.timedelta(days=1)
+        date_from = fields.Date.today() + datetime.timedelta(days=1)
+        date_to = fields.Date.today() + datetime.timedelta(days=1)
         not_expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -549,8 +549,8 @@ class TestPmsPricelist(TestPms):
         pricelist item created previously according to the CONSUMPTION date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=2)
-        date_to = fields.date.today() + datetime.timedelta(days=2)
+        date_from = fields.Date.today() + datetime.timedelta(days=2)
+        date_to = fields.Date.today() + datetime.timedelta(days=2)
         expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -592,8 +592,8 @@ class TestPmsPricelist(TestPms):
         item created previously according to the CONSUMPTION date.
         """
         # ARRANGE
-        date_from = fields.date.today() + datetime.timedelta(days=2)
-        date_to = fields.date.today() + datetime.timedelta(days=2)
+        date_from = fields.Date.today() + datetime.timedelta(days=2)
+        date_to = fields.Date.today() + datetime.timedelta(days=2)
         not_expected_price = 1000.0
         vals = {
             "pricelist_id": self.pricelist2.id,
@@ -821,9 +821,10 @@ class TestPmsPricelist(TestPms):
         self.product_template = self.env["product.template"].create(
             {"name": "Template1"}
         )
+        # Available in all the properties: an item with no properties can only
+        # apply to a product with no properties either
         self.room_type = self.env["pms.room.type"].create(
             {
-                "pms_property_ids": [self.pms_property1.id, self.pms_property2.id],
                 "name": "Single",
                 "default_code": "SGL",
                 "class_id": self.room_type_class1.id,

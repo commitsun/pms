@@ -11,7 +11,7 @@
                     groups="pms.group_pms_user"
                     widget="many2many_tags"
                     options="{'no_create': True,'no_open': True}"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 />
                 <!-- multi_pms_properties injects a domain referring to
                      pms_property_ids into every relational field of this model
@@ -29,68 +29,45 @@
                 <field
                     name="pricelist_type"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 />
                 <field
                     name="cancelation_rule_id"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 />
                 <field
                     name="availability_plan_id"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 />
                 <field
                     name="pms_sale_channel_ids"
                     groups="pms.group_pms_user"
                     widget="many2many_tags"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 />
             </xpath>
             <xpath
                 expr="//page[@name='pricelist_rules']
                      /field[@name='item_ids']
-                     /tree[@groups='!product.group_sale_pricelist']
-                     /field[@name='fixed_price']"
-                position="after"
-            >
-                <field
-                    name="date_start_consumption"
-                    attrs="{'column_invisible': [('parent.is_pms_available', '=', False)]}"
-                />
-                <field
-                    name="date_end_consumption"
-                    attrs="{'column_invisible': [('parent.is_pms_available', '=', False)]}"
-                />
-                <field
-                    name="pms_property_ids"
-                    widget="many2many_tags"
-                    options="{'no_create': True,'no_open': True}"
-                    attrs="{'column_invisible': [('parent.is_pms_available', '=', False)]}"
-                />
-            </xpath>
-
-            <xpath
-                expr="//page[@name='pricelist_rules']
-                     /field[@name='item_ids']
-                     /tree[@groups='product.group_sale_pricelist']
+                     /list
                      /field[@name='name']"
                 position="after"
             >
                 <field
                     name="date_start_consumption"
-                    attrs="{'column_invisible': [('parent.is_pms_available', '=', False)]}"
+                    column_invisible="not parent.is_pms_available"
                 />
                 <field
                     name="date_end_consumption"
-                    attrs="{'column_invisible': [('parent.is_pms_available', '=', False)]}"
+                    column_invisible="not parent.is_pms_available"
                 />
                 <field
                     name="pms_property_ids"
                     widget="many2many_tags"
                     options="{'no_create': True,'no_open': True}"
-                    attrs="{'column_invisible': [('parent.is_pms_available', '=', False)]}"
+                    column_invisible="not parent.is_pms_available"
                 />
             </xpath>
 
@@ -99,7 +76,7 @@
                     name="pricelist_board_services"
                     string="Board Services"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 >
                     <group>
                         <field
@@ -117,13 +94,13 @@
                     name="pricelist_occupancy"
                     string="Occupancy"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 >
                     <field name="occupancy_ids">
-                        <tree>
+                        <list>
                             <field name="room_type_id" />
                             <field name="summary" />
-                        </tree>
+                        </list>
                         <form>
                             <!-- multi_pms_properties injects a domain on
                                  room_type_id referring to pms_property_ids,
@@ -163,7 +140,7 @@
                         type="object"
                         class="oe_stat_button mr-5"
                         icon="fa-magic"
-                        attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                        invisible="not is_pms_available"
                     >
                         <label
                             for="open_massive_changes_wizard"

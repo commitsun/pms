@@ -5,7 +5,7 @@ from datetime import date
 
 import babel
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -155,10 +155,10 @@ class ProductTemplate(models.Model):
         for record in board_services:
             attributes = record.attribute_line_ids.attribute_id
             if record == room_only and attributes:
-                raise ValidationError(_("Room Only can't have variants"))
+                raise ValidationError(self.env._("Room Only can't have variants"))
             if attributes - guest_attribute:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "A board service can only have the attribute %s, "
                         "otherwise a reservation can't tell which variant "
                         "a guest consumes"
@@ -171,12 +171,12 @@ class ProductTemplate(models.Model):
         if self._room_only_board_service() in self.filtered(
             lambda record: not record.is_board_service
         ):
-            raise ValidationError(_("Room Only must be a board service"))
+            raise ValidationError(self.env._("Room Only must be a board service"))
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_room_only(self):
         if self._room_only_board_service() in self:
-            raise UserError(_("Room Only can't be deleted"))
+            raise UserError(self.env._("Room Only can't be deleted"))
 
     @api.model
     def _room_only_board_service(self):

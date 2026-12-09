@@ -7,20 +7,14 @@
         <field name="arch" type="xml">
             <form string="Property Room">
                 <sheet>
-                    <div class="oe_button_box" name="button_box">
-                        <button
-                            name="toggle_active"
-                            type="object"
-                            class="oe_stat_button"
-                            icon="fa-archive"
-                        >
-                            <field
-                                name="active"
-                                widget="boolean_button"
-                                options='{"terminology": "archive"}'
-                            />
-                        </button>
-                    </div>
+                    <div class="oe_button_box" name="button_box" />
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
                     <div class="oe_title">
                         <label for="name" string="Name" />
                         <h1>
@@ -45,10 +39,7 @@
                                 <!-- <field name="categ_id" select="1" domain="[('isroomtype','=',True)]" string="Room Type" /> -->
                                 <field name="room_type_id" string="Room Type" />
                                 <field name="is_shared_room" />
-                                <field
-                                    name="parent_id"
-                                    attrs="{'invisible':[('parent_id', '=', False)]}"
-                                />
+                                <field name="parent_id" invisible="not parent_id" />
                                 <field name="capacity" />
                                 <field name="children_capacity" />
                                 <field name="extra_beds_allowed" />
@@ -58,8 +49,8 @@
                             <group>
                                 <!-- <field name="sale_price_type" /> -->
                                 <!--field name="price_room_type_domain" invisible="1" /-->
-                                <!-- <field name="price_room_type" domain="[('room_ids.id', '=', active_id)]" attrs="{'invisible':[('sale_price_type', '!=', 'room_type')], 'required': [('sale_price_type', '=', 'room_type')]}" /> -->
-                                <!-- <field name="price_room_type" domain="[('room_ids.id', '=', active_id)]" attrs="{'invisible':[('sale_price_type', '!=', 'room_type')], 'required': [('sale_price_type', '=', 'room_type')]}" /> -->
+                                <!-- <field name="price_room_type" domain="[('room_ids.id', '=', active_id)]" invisible="sale_price_type != 'room_type'" required="sale_price_type == 'room_type'" /> -->
+                                <!-- <field name="price_room_type" domain="[('room_ids.id', '=', active_id)]" invisible="sale_price_type != 'room_type'" required="sale_price_type == 'room_type'" /> -->
                             </group>
                             <newline />
                             <!-- <separator colspan='4' string="Customer Taxes" /> -->
@@ -79,10 +70,7 @@
                         <page string="Amenities">
                             <field name="room_amenity_ids" />
                         </page>
-                        <page
-                            string="Address"
-                            attrs="{'invisible':[('address_is_independent', '=', False)]}"
-                        >
+                        <page string="Address" invisible="not address_is_independent">
                             <field
                                 name="image_1920"
                                 widget='image'
@@ -136,24 +124,24 @@
                                 <group />
                             </group>
                         </page>
-                        <page
-                            string="Shared Room"
-                            attrs="{'invisible':[('is_shared_room', '=', False)]}"
-                        >
+                        <page string="Shared Room" invisible="not is_shared_room">
                             <group>
                                 <field
                                     name="child_ids"
-                                    context="{'default_parent_id': active_id}"
+                                    context="{'default_parent_id': id}"
                                     nolabel="1"
                                 >
-                                    <tree editable="bottom">
+                                    <list editable="bottom">
                                         <field name="sequence" widget="handle" />
                                         <field name="name" />
                                         <field name="room_type_id" />
                                         <field name="capacity" />
-                                        <field name="parent_id" invisible="1" />
-                                        <field name="pms_property_id" invisible="1" />
-                                    </tree>
+                                        <field name="parent_id" column_invisible="1" />
+                                        <field
+                                            name="pms_property_id"
+                                            column_invisible="1"
+                                        />
+                                    </list>
                                 </field>
                             </group>
                         </page>
@@ -168,32 +156,18 @@
         <field name="type">kanban</field>
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile">
-                <attribute name="group_create">false</attribute>
-                <field name="id" />
-                <field name="name" />
-                <field name="extra_beds_allowed" />
                 <templates>
-                    <t t-name="kanban-box">
-                        <div t-attf-class="oe_kanban_global_click">
-                            <div class="oe_kanban_details">
-                                <ul>
-                                    <li class="mb4">
-                                        <strong>
-                                            <field name="name" />
-                                        </strong>
-                                    </li>
-                                    <li class="mb4">
-                                        Room Type:
-                                        <field name="room_type_id" />
-                                    </li>
-                                    <li class="badge mb4">
-                                        <strong>
-                                            Capacity
-                                            <field name="capacity" />
-                                        </strong>
-                                    </li>
-                                </ul>
-                            </div>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold" />
+                        <div>
+                            Room Type:
+                            <field name="room_type_id" />
+                        </div>
+                        <div>
+                            <span class="badge text-bg-light fw-bold">
+                                Capacity
+                                <field name="capacity" />
+                            </span>
                         </div>
                     </t>
                 </templates>
@@ -238,7 +212,7 @@
         <field name="name">pms.room.tree</field>
         <field name="model">pms.room</field>
         <field name="arch" type="xml">
-            <tree name="Property Room" editable="bottom" multi_edit="1" sample="1">
+            <list name="Property Room" editable="bottom" multi_edit="1" sample="1">
                 <field name="sequence" widget="handle" />
                 <field name="pms_property_id" />
                 <field name="name" />
@@ -251,7 +225,7 @@
                 <field name="short_name" />
                 <field name="assignment_sequence" optional="show" />
                 <field name="parent_id" optional="hide" />
-            </tree>
+            </list>
         </field>
     </record>
     <!-- <record model="ir.ui.view" id="view_pms_room_kanban">
@@ -326,7 +300,7 @@
         <!-- <field name="context">{'default_isroom':1,'default_rental':1}
         </field> -->
         <field name="view_id" ref="pms_room_view_tree" />
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
     <menuitem
         name="Rooms"
@@ -341,9 +315,9 @@
         <field name="model">product.category</field>
         <field name="field_parent">child_id</field>
         <field name="arch" type="xml">
-            <tree toolbar="True" string="Product Categories">
+            <list toolbar="True" string="Product Categories">
                 <field name="name" />
-            </tree>
+            </list>
         </field>
     </record> -->
     <!-- <record model="ir.actions.act_window" id="pms_room_category_action">
@@ -357,7 +331,7 @@
     <!-- <record id="action_room_cate" model="ir.actions.act_window">
         <field name="name">Category Items</field>
         <field name="res_model">product.product</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">['|','|',('isroom','=',True), ('iscategid' , '=', True), ('isservice', '=', True)]</field>
         <field name="context">{'search_default_categ_id':active_id, 'default_categ_id':active_id}</field>
     </record> -->

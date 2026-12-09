@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _, api, fields, models, tools
+from odoo import api, fields, models, tools
 from odoo.exceptions import ValidationError
 
 
@@ -94,13 +94,10 @@ class PmsAvailabilityPlanRule(models.Model):
         check_pms_properties=True,
     )
 
-    _sql_constraints = [
-        (
-            "date_range",
-            "CHECK (date_to >= date_from)",
-            "The last night of an availability rule cannot be before the first one!",
-        ),
-    ]
+    _date_range = models.Constraint(
+        "CHECK (date_to >= date_from)",
+        "The last night of an availability rule cannot be before the first one!",
+    )
 
     def _auto_init(self):
         res = super()._auto_init()
@@ -109,7 +106,7 @@ class PmsAvailabilityPlanRule(models.Model):
         # end`` holds for every rule in the past, which is what accumulates.
         # Hence ``date_to`` first, the selective half.
         tools.create_index(
-            self._cr,
+            self.env.cr,
             "pms_availability_plan_rule_plan_property_date_index",
             self._table,
             ["availability_plan_id", "pms_property_id", "date_to", "date_from"],
@@ -184,24 +181,30 @@ class PmsAvailabilityPlanRule(models.Model):
     def _check_min_max_stay(self):
         for record in self:
             if record.min_stay < 0:
-                raise ValidationError(_("Min. Stay can't be less than zero"))
+                raise ValidationError(self.env._("Min. Stay can't be less than zero"))
             elif record.min_stay_arrival < 0:
-                raise ValidationError(_("Min. Stay Arrival can't be less than zero"))
+                raise ValidationError(
+                    self.env._("Min. Stay Arrival can't be less than zero")
+                )
             elif record.max_stay < 0:
-                raise ValidationError(_("Max. Stay can't be less than zero"))
+                raise ValidationError(self.env._("Max. Stay can't be less than zero"))
             elif record.max_stay_arrival < 0:
-                raise ValidationError(_("Max. Stay Arrival can't be less than zero"))
+                raise ValidationError(
+                    self.env._("Max. Stay Arrival can't be less than zero")
+                )
             elif (
                 record.min_stay != 0
                 and record.max_stay != 0
                 and record.min_stay > record.max_stay
             ):
-                raise ValidationError(_("Max. Stay can't be less than Min. Stay"))
+                raise ValidationError(
+                    self.env._("Max. Stay can't be less than Min. Stay")
+                )
             elif (
                 record.min_stay_arrival != 0
                 and record.max_stay_arrival != 0
                 and record.min_stay_arrival > record.max_stay_arrival
             ):
                 raise ValidationError(
-                    _("Max. Stay Arrival can't be less than Min. Stay Arrival")
+                    self.env._("Max. Stay Arrival can't be less than Min. Stay Arrival")
                 )

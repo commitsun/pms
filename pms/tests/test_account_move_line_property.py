@@ -22,7 +22,7 @@ class TestAccountMoveLineProperty(TestPms):
                 "name": "Property Test Account",
                 "code": "PROPTEST",
                 "account_type": "asset_current",
-                "company_id": cls.company1.id,
+                "company_ids": [(6, 0, cls.company1.ids)],
             }
         )
         cls.journal = cls.env["account.journal"].create(

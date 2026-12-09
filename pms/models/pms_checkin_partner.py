@@ -5,7 +5,7 @@
 import json
 from datetime import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -19,7 +19,7 @@ class PmsCheckinPartner(models.Model):
         help="Checkin Partner Id",
         readonly=True,
         index=True,
-        default=lambda self: _("New"),
+        default=lambda self: self.env._("New"),
     )
     partner_id = fields.Many2one(
         string="Partner",
@@ -468,7 +468,7 @@ class PmsCheckinPartner(models.Model):
         for record in self:
             if record.departure and record.arrival > record.departure:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Departure date (%(departure)s) is prior to"
                         " arrival on %(arrival)s",
                         departure=record.departure,
@@ -486,7 +486,7 @@ class PmsCheckinPartner(models.Model):
                 if indoor_partner_ids.count(record.partner_id.id) > 1:
                     record.partner_id = None
                     raise ValidationError(
-                        _("This guest is already registered in the room")
+                        self.env._("This guest is already registered in the room")
                     )
 
     def _validation_eval_context(self, id_number):
@@ -502,7 +502,7 @@ class PmsCheckinPartner(models.Model):
                     and record.country_id not in record.state_id.country_id
                 ):
                     raise ValidationError(
-                        _("State and country of residence do not match")
+                        self.env._("State and country of residence do not match")
                     )
 
     def set_partner_address(self, residence_vals=None):
@@ -580,7 +580,7 @@ class PmsCheckinPartner(models.Model):
                 reservation = self.env["pms.reservation"].browse(reservation_id)
             else:
                 raise ValidationError(
-                    _("Is mandatory indicate the reservation on the checkin")
+                    self.env._("Is mandatory indicate the reservation on the checkin")
                 )
             # If a checkin is manually created, we need make sure that
             # the reservation adults are computed
@@ -598,7 +598,7 @@ class PmsCheckinPartner(models.Model):
                 records += dummy_checkins[0]
             else:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Is not possible to create the proposed "
                         "check-in in this reservation"
                     )
@@ -618,7 +618,7 @@ class PmsCheckinPartner(models.Model):
             tourist_tax_services_cmds = reservation._compute_tourist_tax_lines()
             if tourist_tax_services_cmds:
                 reservation.write({"service_ids": tourist_tax_services_cmds})
-        if not self._context.get("skip_set_partner_data"):
+        if not self.env.context.get("skip_set_partner_data"):
             records_without_partner = self.filtered(lambda r: not r.partner_id)
             if records_without_partner:
                 records_without_partner.with_context(
@@ -698,7 +698,7 @@ class PmsCheckinPartner(models.Model):
             reservation = self.env["pms.reservation"].browse(reservation_id)
             if not checkin:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "%(identifier)s not found in checkins (%(reservation)s)",
                         identifier=identifier,
                         reservation=reservation.name,
@@ -714,15 +714,17 @@ class PmsCheckinPartner(models.Model):
     def action_on_board(self):
         for record in self:
             if record.reservation_id.checkin > fields.Date.today():
-                raise ValidationError(_("It is not yet checkin day!"))
+                raise ValidationError(self.env._("It is not yet checkin day!"))
             if record.reservation_id.checkout < fields.Date.today():
-                raise ValidationError(_("Its too late to checkin"))
+                raise ValidationError(self.env._("Its too late to checkin"))
 
             if any(
                 not getattr(record, field)
                 for field in record._checkin_mandatory_fields()
             ):
-                raise ValidationError(_("Personal data is missing for check-in"))
+                raise ValidationError(
+                    self.env._("Personal data is missing for check-in")
+                )
             vals = {
                 "state": "onboard",
                 "arrival": fields.Datetime.now(),

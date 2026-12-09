@@ -102,8 +102,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         self.env["pms.reservation"].create(
@@ -136,8 +136,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         self.env["pms.reservation"].create(
@@ -174,8 +174,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
         self.room2 = self.env["pms.room"].create(
             {
                 "pms_property_id": self.pms_property1.id,
@@ -218,8 +218,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         res1 = self.env["pms.reservation"].create(
@@ -252,8 +252,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         self.env["pms.reservation"].create(
@@ -288,8 +288,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         self.env["pms.reservation"].create(
@@ -324,8 +324,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         self.env["pms.reservation"].create(
@@ -360,8 +360,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         self.env["pms.reservation"].create(
             {
@@ -401,8 +401,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         self.env["pms.reservation"].create(
             {
@@ -443,8 +443,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         r1 = self.env["pms.reservation"].create(
@@ -480,8 +480,8 @@ class TestPmsSharedRoom(TestPms):
         """
 
         # ARRANGE
-        today = fields.date.today()
-        tomorrow = fields.date.today() + datetime.timedelta(days=1)
+        today = fields.Date.today()
+        tomorrow = fields.Date.today() + datetime.timedelta(days=1)
 
         # ACT
         r1 = self.env["pms.reservation"].create(

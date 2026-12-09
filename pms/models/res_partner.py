@@ -3,7 +3,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -223,10 +224,10 @@ class ResPartner(models.Model):
     def _check_is_agency(self):
         for record in self:
             if record.is_agency and not record.sale_channel_id:
-                raise models.ValidationError(_("Sale Channel must be entered"))
+                raise ValidationError(self.env._("Sale Channel must be entered"))
             if record.is_agency and record.sale_channel_id.channel_type != "indirect":
-                raise models.ValidationError(
-                    _("Sale Channel for an agency must be indirect")
+                raise ValidationError(
+                    self.env._("Sale Channel for an agency must be indirect")
                 )
             if not record.is_agency and record.sale_channel_id:
                 record.sale_channel_id = None
@@ -254,8 +255,8 @@ class ResPartner(models.Model):
             record.is_agency and not record.property_product_pricelist.is_pms_available
             for record in self
         ):
-            raise models.ValidationError(
-                _(
+            raise ValidationError(
+                self.env._(
                     """
                     Agency must have a PMS pricelist, please review the
                     pricelists configuration (%(pricelists)s) to allow it for PMS,

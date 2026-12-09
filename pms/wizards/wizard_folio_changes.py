@@ -192,44 +192,44 @@ class WizardFolioChanges(models.TransientModel):
     )
 
     def _default_folio_id(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return folio
 
     def _default_reservation_ids(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return folio.reservation_ids
 
     def _default_room_type_filter_ids(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return self.env["pms.room.type"].browse(
             folio.mapped("reservation_ids.room_type_id.id")
         )
 
     def default_change_new_checkin(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return min(folio.reservation_ids.mapped("checkin"), default=False)
 
     def default_change_new_checkout(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return max(folio.reservation_ids.mapped("checkout"), default=False)
 
     def _default_service_ids(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return folio.service_ids
 
     def default_change_from_date(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return min(folio.reservation_ids.mapped("checkin"), default=False)
 
     def default_change_to_date(self):
-        folio_id = self._context.get("active_id")
+        folio_id = self.env.context.get("active_id")
         folio = self.env["pms.folio"].browse(folio_id)
         return max(folio.reservation_ids.mapped("checkout"), default=False)
 

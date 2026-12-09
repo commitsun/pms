@@ -2,7 +2,7 @@
 # Copyright 2017  Dario Lodeiros
 # Copyright 2021  Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -29,7 +29,7 @@ class PmsRoomTypeClass(models.Model):
         default=True,
     )
     sequence = fields.Integer(
-        help="Field used to change the position of the room type classes in tree view.",
+        help="Field used to change the position of the room type classes in list view.",
         default=0,
     )
     pms_property_ids = fields.Many2many(
@@ -92,7 +92,7 @@ class PmsRoomTypeClass(models.Model):
                 res[rec.default_code], res_priority[rec.default_code] = rec.id, priority
             elif priority == res_priority[rec.default_code]:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Integrity error: There's multiple room types "
                         "with the same code %s and properties"
                     )
@@ -103,7 +103,7 @@ class PmsRoomTypeClass(models.Model):
     @api.constrains("default_code", "pms_property_ids")
     def _check_code_property_uniqueness(self):
         # TODO: similiar code as room.type -> unify
-        msg = _(
+        msg = self.env._(
             "Already exists another room type class with the same code and properties"
         )
         for rec in self:

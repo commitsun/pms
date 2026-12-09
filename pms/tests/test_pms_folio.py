@@ -103,7 +103,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
             {
                 "name": "Property Based on Comapany Demo",
                 "company_id": self.env.ref("base.main_company").id,
-                "default_pricelist_id": self.env.ref("product.list0").id,
+                "default_pricelist_id": self.env.ref("pms.main_pms_pricelist").id,
             }
         )
         # create room type
@@ -163,7 +163,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today(),
+                            "date": fields.Date.today(),
                             "price": 20,
                         },
                     ),
@@ -171,7 +171,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today() + datetime.timedelta(days=1),
+                            "date": fields.Date.today() + datetime.timedelta(days=1),
                             "price": 20,
                         },
                     ),
@@ -179,7 +179,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today() + datetime.timedelta(days=2),
+                            "date": fields.Date.today() + datetime.timedelta(days=2),
                             "price": 20,
                         },
                     ),
@@ -222,7 +222,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today(),
+                            "date": fields.Date.today(),
                             "price": 20,
                         },
                     ),
@@ -238,7 +238,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today(),
+                            "date": fields.Date.today(),
                             "price": 40,
                         },
                     ),
@@ -293,7 +293,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today(),
+                            "date": fields.Date.today(),
                             "price": 20,
                         },
                     ),
@@ -310,7 +310,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
                         0,
                         False,
                         {
-                            "date": fields.date.today(),
+                            "date": fields.Date.today(),
                             "price": 40,
                         },
                     ),
@@ -355,8 +355,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         reservation1 = self.env["pms.reservation"].create(
             {
                 "room_type_id": self.room_type_double.id,
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "folio_id": folio1.id,
             }
         )
@@ -401,7 +401,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
             amount=reservation1.folio_id.pending_amount,
             folio=reservation1.folio_id,
             partner=reservation1.partner_id,
-            date=fields.date.today(),
+            date=fields.Date.today(),
         )
 
         # ASSERT
@@ -445,7 +445,7 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
             amount=reservation1.folio_id.pending_amount - left_to_pay,
             folio=reservation1.folio_id,
             partner=reservation1.partner_id,
-            date=fields.date.today(),
+            date=fields.Date.today(),
         )
 
         # ASSERT
@@ -479,8 +479,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         self.env["pms.reservation"].create(
             {
                 "room_type_id": self.room_type_double.id,
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=1),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=1),
                 "folio_id": folio1.id,
             }
         )
@@ -503,8 +503,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         reservation is equal to 'no'.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         self.partner1 = self.env["res.partner"].create({"name": "Pedro"})
         # ACT
         reservation = self.env["pms.reservation"].create(
@@ -537,8 +537,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         reservation is equal to 'no'.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         self.partner1 = self.env["res.partner"].create({"name": "Pedro"})
         closure_reason = self.env["room.closure.reason"].create(
             {
@@ -580,8 +580,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         the folio is 0.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         self.partner1 = self.env["res.partner"].create({"name": "Pedro"})
         # ACT
         folio1 = self.env["pms.folio"].create(
@@ -619,8 +619,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         the folio is 0.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         self.partner1 = self.env["res.partner"].create({"name": "Pedro"})
         # ACT
         folio1 = self.env["pms.folio"].create(
@@ -670,8 +670,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         self.env["pms.reservation"].create(
             {
                 "room_type_id": self.room_type_double.id,
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "folio_id": folio1.id,
             }
         )
@@ -683,8 +683,8 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
             self.env["pms.reservation"].create(
                 {
                     "room_type_id": self.room_type_double.id,
-                    "checkin": fields.date.today(),
-                    "checkout": fields.date.today() + datetime.timedelta(days=3),
+                    "checkin": fields.Date.today(),
+                    "checkout": fields.Date.today() + datetime.timedelta(days=3),
                     "folio_id": folio1.id,
                     "reservation_type": "staff",
                 }
@@ -1474,7 +1474,10 @@ class TestPmsFolio(TestPms, AccountTestInvoicingCommon):
         set when a partner is assigned to the folio.
         """
         fiscal_position = self.env["account.fiscal.position"].create(
-            {"name": "Fiscal Position Test"}
+            {
+                "name": "Fiscal Position Test",
+                "company_id": self.pms_property1.company_id.id,
+            }
         )
         partner = (
             self.env["res.partner"]

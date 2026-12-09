@@ -53,6 +53,7 @@ class TestPmsRoomTypePriceDerivation(TestPms):
             "name": name,
             "default_code": code,
             "class_id": cls.room_type_class1.id,
+            "categ_id": cls.env.ref("product.product_category_goods").id,
             "pms_property_ids": [(6, 0, [cls.pms_property1.id])],
         }
         values.update(vals)
@@ -318,6 +319,7 @@ class TestPmsRoomTypePriceDerivation(TestPms):
                             "base": "pricelist",
                             "base_pricelist_id": self.pricelist1.id,
                             "price_surcharge": 16.0,
+                            "pms_property_ids": [(6, 0, self.pms_property1.ids)],
                         },
                     )
                 ],
@@ -375,7 +377,7 @@ class TestPmsRoomTypePriceDerivation(TestPms):
 
     def test_no_pricelist_keeps_list_price(self):
         """Without a pricelist to derive in, the price is the list price."""
-        price = self.env["product.pricelist.item"]._compute_consumption_price(
+        price = self.env["product.pricelist.item"]._compute_price(
             self.superior.product_id,
             1,
             self.superior.uom_id,
@@ -620,7 +622,7 @@ class TestPmsRoomTypePriceDerivation(TestPms):
                 "company_ids": [(6, 0, self.company1.ids)],
                 "pms_property_ids": [(6, 0, pms_property.ids)],
                 "pms_property_id": pms_property.id,
-                "groups_id": [(6, 0, [self.env.ref(group).id for group in groups])],
+                "group_ids": [(6, 0, [self.env.ref(group).id for group in groups])],
             }
         )
         self.env.invalidate_all()

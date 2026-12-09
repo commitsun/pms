@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import format_date
 
@@ -42,7 +42,7 @@ class PmsServiceLine(models.Model):
     tax_ids = fields.Many2many(
         string="Taxes",
         help="Taxes applied in the service line",
-        readonly="True",
+        readonly=True,
         comodel_name="account.tax",
         related="service_id.tax_ids",
     )
@@ -73,7 +73,6 @@ class PmsServiceLine(models.Model):
     price_unit = fields.Monetary(
         string="Unit Price",
         help="Price per unit of service",
-        digits=("Product Price"),
     )
     price_day_subtotal = fields.Monetary(
         string="Subtotal",
@@ -235,7 +234,7 @@ class PmsServiceLine(models.Model):
                 )
                 if limit < out_qty + record.day_qty:
                     raise ValidationError(
-                        _("%(product_name)s limit exceeded for %(date)s")
+                        self.env._("%(product_name)s limit exceeded for %(date)s")
                         % {
                             "product_name": record.service_id.product_id.name,
                             "date": format_date(self.env, record.date),

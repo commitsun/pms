@@ -212,7 +212,7 @@ class TestPmsCheckinPartner(TestPms):
         # ASSERT
         self.assertEqual(
             self.checkin1.arrival,
-            fields.datetime.now(),
+            datetime.datetime.now(),
             """The system did not allow to check in the next
             day because it was the same day of checkout""",
         )
@@ -241,7 +241,7 @@ class TestPmsCheckinPartner(TestPms):
         # ASSERT
         self.assertEqual(
             self.checkin1.arrival,
-            fields.datetime.now(),
+            datetime.datetime.now(),
             "the late checkin has problems",
         )
 
@@ -990,8 +990,8 @@ class TestPmsCheckinPartner(TestPms):
                 "email": "courtney@example.com",
             }
         )
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -1034,8 +1034,8 @@ class TestPmsCheckinPartner(TestPms):
                 "mobile": "615369231",
             }
         )
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -1080,8 +1080,8 @@ class TestPmsCheckinPartner(TestPms):
                 "mobile": "60595595",
             }
         )
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -1142,8 +1142,8 @@ class TestPmsCheckinPartner(TestPms):
             }
         )
 
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -1190,8 +1190,8 @@ class TestPmsCheckinPartner(TestPms):
         """
 
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation = self.env["pms.reservation"].create(
             {
                 "checkin": checkin,
@@ -1269,7 +1269,7 @@ class TestPmsCheckinPartner(TestPms):
             "state_id": state.id,
             # "pms_checkin_partner_ids": checkin_partner_id,
         }
-        self.partner_id = self.env["res.partner"].create(partner_vals)
+        self.partner_id = self.env["res.partner"].create(dict(partner_vals))
 
         partner_vals.update(
             {

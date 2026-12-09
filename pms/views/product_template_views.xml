@@ -12,14 +12,14 @@
                     groups="pms.group_pms_user"
                     widget="many2many_tags"
                     options="{'no_create': True,'no_open': True}"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 />
             </xpath>
             <xpath expr="//page[@name='sales']" position="before">
                 <page
                     string="PMS Service"
                     groups="pms.group_pms_user"
-                    attrs="{'invisible': [('is_pms_available', '=', False)]}"
+                    invisible="not is_pms_available"
                 >
                     <group colspan="4">
                         <group>
@@ -28,7 +28,7 @@
                             <field name="is_board_service" />
                             <field
                                 name="board_show_detail_report"
-                                attrs="{'invisible': [('is_board_service', '=', False)]}"
+                                invisible="not is_board_service"
                             />
                         </group>
                         <group>
@@ -38,14 +38,14 @@
                             <field
                                 name="consumed_on"
                                 widget="radio"
-                                attrs="{'invisible': [('per_day','!=',True)]}"
+                                invisible="not per_day"
                             />
                         </group>
                     </group>
                     <group
                         string="Tourist Tax"
                         colspan="4"
-                        attrs="{'invisible': [('is_tourist_tax', '=', False)]}"
+                        invisible="not is_tourist_tax"
                     >
                         <group>
                             <field name="tourist_tax_date_start" />
@@ -58,11 +58,11 @@
                         <group>
                             <field
                                 name="tourist_tax_min_age"
-                                attrs="{'invisible': [('per_person', '=', False)]}"
+                                invisible="not per_person"
                             />
                             <field
                                 name="tourist_tax_max_age"
-                                attrs="{'invisible': [('per_person', '=', False)]}"
+                                invisible="not per_person"
                             />
                         </group>
                     </group>
@@ -75,12 +75,12 @@
                                 'record_id': id
                             }"
                         >
-                            <tree editable="bottom">
+                            <list editable="bottom">
                                 <field name="pms_property_id" />
                                 <field name="value_integer" string="Daily Limit" />
-                                <field name="model_name" invisible="1" />
-                                <field name="field_name" invisible="1" />
-                            </tree>
+                                <field name="model_name" column_invisible="1" />
+                                <field name="field_name" column_invisible="1" />
+                            </list>
                         </field>
                     </group>
                 </page>
@@ -99,11 +99,11 @@
     <record model="ir.actions.act_window" id="open_pms_board_service_form_tree">
         <field name="name">Board Services</field>
         <field name="res_model">product.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('is_board_service', '=', True)]</field>
         <field
             name="context"
-        >{'default_is_board_service': True, 'default_detailed_type': 'service'}</field>
+        >{'default_is_board_service': True, 'default_type': 'service'}</field>
     </record>
     <menuitem
         name="Board Services"

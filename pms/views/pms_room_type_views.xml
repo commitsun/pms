@@ -58,15 +58,15 @@
                             />
                             <field
                                 name="price_derivation_type"
-                                attrs="{'invisible': [('price_base_room_type_id', '=', False)]}"
+                                invisible="not price_base_room_type_id"
                             />
                             <field
                                 name="price_derivation_value"
-                                attrs="{'invisible': [('price_base_room_type_id', '=', False)]}"
+                                invisible="not price_base_room_type_id"
                             />
                             <field
                                 name="price_derivation_rounding"
-                                attrs="{'invisible': ['|', ('price_base_room_type_id', '=', False), ('price_derivation_type', '!=', 'percent')]}"
+                                invisible="not price_base_room_type_id or price_derivation_type != 'percent'"
                             />
                         </group>
                         <group>
@@ -74,7 +74,7 @@
                                 name="price_derivation_pricelist_ids"
                                 widget="many2many_tags"
                                 options="{'no_create': True}"
-                                attrs="{'invisible': [('price_base_room_type_id', '=', False)]}"
+                                invisible="not price_base_room_type_id"
                             />
                         </group>
                     </group>
@@ -93,7 +93,7 @@
         <field name="name">pms.room_type.tree</field>
         <field name="model">pms.room.type</field>
         <field name="arch" type="xml">
-            <tree name=" Property Room Type">
+            <list name=" Property Room Type">
                 <field name="sequence" widget="handle" />
                 <field name="pms_property_ids" widget="many2many_tags" />
                 <field name="name" />
@@ -102,7 +102,7 @@
                 <field name="price_base_room_type_id" optional="hide" />
                 <field name="room_ids" widget="many2many_tags" />
                 <field name="total_rooms_count" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -128,7 +128,7 @@
     <record model="ir.actions.act_window" id="open_pms_room_type_form_tree">
         <field name="name">Room Type</field>
         <field name="res_model">pms.room.type</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem

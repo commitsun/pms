@@ -1,7 +1,7 @@
 # Copyright 2017  Alexandre Díaz
 # Copyright 2017  Dario Lodeiros
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class AccountMoveLine(models.Model):
@@ -141,7 +141,7 @@ class AccountMoveLine(models.Model):
                 payment.partner_id = new_payment_partner
                 if old_payment_partner:
                     payment.message_post(
-                        body=_(
+                        body=self.env._(
                             "Partner modify automatically from"
                             " invoice: {old_partner} to {new_partner}"
                         ).format(
@@ -168,7 +168,7 @@ class AccountMoveLine(models.Model):
                     record.statement_line_id.partner_id = new_payment_partner
                     if old_statement_partner:
                         record.statement_line_id.message_post(
-                            body=_(
+                            body=self.env._(
                                 "Partner modify automatically from "
                                 "invoice: {old_partner} to {new_partner}"
                             ).format(

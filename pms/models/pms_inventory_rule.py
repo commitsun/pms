@@ -2,9 +2,9 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import datetime
 
-from odoo import _, api, fields, models, tools
+from odoo import api, fields, models, tools
 from odoo.exceptions import ValidationError
-from odoo.osv import expression
+from odoo.fields import Domain
 
 from . import date_ranges
 
@@ -136,29 +136,22 @@ class PmsInventoryRule(models.Model):
     # NOTE: overlapping rules of the same scope are legal and deliberately
     # left unconstrained: they are how a season is overridden for a shorter
     # period. The conflict is resolved when READING, last written wins.
-    _sql_constraints = [
-        (
-            "date_range",
-            "CHECK (date_to >= date_from)",
-            "The last night of an inventory rule cannot be before the first one!",
-        ),
-        (
-            "quota_not_below_no_limit",
-            "CHECK (quota >= -1)",
-            "Quota cannot be lower than -1, which already means no quota!",
-        ),
-        (
-            "max_avail_not_below_no_limit",
-            "CHECK (max_avail >= -1)",
-            "Max. availability cannot be lower than -1, which already means no limit!",
-        ),
-        (
-            "scope_exclusive",
-            "CHECK (agency_id IS NULL OR sale_channel_id IS NULL)",
-            "An inventory rule cannot be limited to a sale channel and to an "
-            "agency at the same time!",
-        ),
-    ]
+    _date_range = models.Constraint(
+        "CHECK (date_to >= date_from)",
+        "The last night of an inventory rule cannot be before the first one!",
+    )
+    _quota_not_below_no_limit = models.Constraint(
+        "CHECK (quota >= -1)",
+        "Quota cannot be lower than -1, which already means no quota!",
+    )
+    _max_avail_not_below_no_limit = models.Constraint(
+        "CHECK (max_avail >= -1)",
+        "Max. availability cannot be lower than -1, which already means no limit!",
+    )
+    _scope_exclusive = models.Constraint(
+        "CHECK (agency_id IS NULL OR sale_channel_id IS NULL)",
+        "An inventory rule cannot be limited to a sale channel and to an agency at the same time!",
+    )
 
     def _auto_init(self):
         res = super()._auto_init()
@@ -167,7 +160,7 @@ class PmsInventoryRule(models.Model):
         # for every rule in the past, which is what accumulates. Hence
         # ``date_to`` first, the selective half.
         tools.create_index(
-            self._cr,
+            self.env.cr,
             "pms_inventory_rule_property_date_index",
             self._table,
             ["pms_property_id", "date_to", "date_from"],
@@ -179,7 +172,8 @@ class PmsInventoryRule(models.Model):
         for record in self.filtered("agency_id"):
             if not record.agency_id.is_agency:
                 raise ValidationError(
-                    _("The partner %s is not an agency") % record.agency_id.display_name
+                    self.env._("The partner %s is not an agency")
+                    % record.agency_id.display_name
                 )
 
     @api.model
@@ -392,39 +386,16 @@ class PmsInventoryRule(models.Model):
         ReservationLine = self.env["pms.reservation.line"].sudo()
         consumption = {}
         for level, scope_domain in scopes:
-            # Odoo cannot group by a dotted path, so the sold room type is
-            # resolved from the reservation in a second, single query.
-            groups = ReservationLine.read_group(
-                expression.AND([domain, scope_domain]),
+            groups = ReservationLine._read_group(
+                Domain.AND([domain, scope_domain]),
+                ["date:day", "reservation_id.room_type_id"],
                 ["__count"],
-                ["date:day", "reservation_id"],
-                lazy=False,
             )
-            if not groups:
-                continue
-            reservation_ids = [
-                group["reservation_id"][0]
-                for group in groups
-                if group["reservation_id"]
-            ]
-            reservations = (
-                self.env["pms.reservation"].sudo().browse(set(reservation_ids))
-            )
-            sold_room_type = {
-                reservation.id: reservation.room_type_id.id
-                for reservation in reservations
-            }
-            for group in groups:
-                if not group["reservation_id"]:
+            for date, room_type, count in groups:
+                if not room_type:
                     continue
-                room_type_id = sold_room_type.get(group["reservation_id"][0])
-                if not room_type_id:
-                    continue
-                # Use the ISO ``__range`` boundary: the ``date:day`` label is
-                # locale-formatted and cannot be parsed reliably.
-                date = fields.Date.to_date(group["__range"]["date:day"]["from"])
-                key = (level, room_type_id, date)
-                consumption[key] = consumption.get(key, 0) + group["__count"]
+                key = (level, room_type.id, date)
+                consumption[key] = consumption.get(key, 0) + count
         return consumption
 
     @api.model
@@ -459,13 +430,11 @@ class PmsInventoryRule(models.Model):
             ("agency_id", "=", False),
         ]
         if sale_channel_id:
-            scope_domain = expression.OR(
+            scope_domain = Domain.OR(
                 [scope_domain, [("sale_channel_id", "=", sale_channel_id)]]
             )
         if agency_id:
-            scope_domain = expression.OR(
-                [scope_domain, [("agency_id", "=", agency_id)]]
-            )
+            scope_domain = Domain.OR([scope_domain, [("agency_id", "=", agency_id)]])
         # ``sudo`` mirrors the availability computes: the portal and API
         # paths resolve without revenue management rights, and the property is
         # already pinned in the domain. ``active_test`` is pinned so that an
@@ -473,7 +442,7 @@ class PmsInventoryRule(models.Model):
         rules = (
             self.sudo()
             .with_context(active_test=True)
-            .search(expression.AND([domain, scope_domain]))
+            .search(Domain.AND([domain, scope_domain]))
         )
         winner = {}
         # Sorting ascending and overwriting gives "last written wins" for

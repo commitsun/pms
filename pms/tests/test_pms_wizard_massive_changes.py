@@ -36,13 +36,13 @@ class TestPmsWizardMassiveChanges(TestPms):
         )
         for days in [0, 1, 2, 3]:
             with self.subTest(k=days):
-                date_to = fields.date.today() + datetime.timedelta(days=days)
+                date_to = fields.Date.today() + datetime.timedelta(days=days)
                 # ACT
                 self.env["pms.massive.changes.wizard"].create(
                     {
                         "massive_changes_on": "availability_plan",
                         "availability_plan_ids": [(6, 0, [self.availability_plan1.id])],
-                        "start_date": fields.date.today(),
+                        "start_date": fields.Date.today(),
                         "end_date": date_to,
                         "room_type_ids": [(6, 0, [room_type_double.id])],
                         "pms_property_ids": [self.pms_property1.id],
@@ -50,7 +50,7 @@ class TestPmsWizardMassiveChanges(TestPms):
                 ).apply_massive_changes()
                 # ASSERT
                 rules = self.availability_plan1.rule_ids.filtered(
-                    lambda rule, end=date_to: rule.date_from == fields.date.today()
+                    lambda rule, end=date_to: rule.date_from == fields.Date.today()
                     and rule.date_to == end
                 )
                 self.assertEqual(
@@ -67,8 +67,8 @@ class TestPmsWizardMassiveChanges(TestPms):
         record covers the whole period.
         """
         # ARRANGE
-        date_from = fields.date.today()
-        date_to = fields.date.today() + datetime.timedelta(days=3)
+        date_from = fields.Date.today()
+        date_to = fields.Date.today() + datetime.timedelta(days=3)
 
         num_room_types = self.env["pms.room.type"].search_count(
             [
@@ -121,8 +121,8 @@ class TestPmsWizardMassiveChanges(TestPms):
                 "class_id": self.room_type_class1.id,
             }
         )
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         vals = {
             "massive_changes_on": "availability_plan",
             "availability_plan_ids": [(6, 0, [self.availability_plan1.id])],
@@ -178,8 +178,8 @@ class TestPmsWizardMassiveChanges(TestPms):
             [0, 0, 0, 0, 0, 1, 0],
             [0, 0, 0, 0, 0, 0, 1],
         ]
-        date_from = fields.date.today()
-        date_to = fields.date.today() + datetime.timedelta(days=6)
+        date_from = fields.Date.today()
+        date_to = fields.Date.today() + datetime.timedelta(days=6)
 
         wizard = self.env["pms.massive.changes.wizard"].create(
             {
@@ -250,8 +250,8 @@ class TestPmsWizardMassiveChanges(TestPms):
             self.availability_plan1.id,
             availability_plan2.id,
         ]
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         vals_wizard = {
             "massive_changes_on": "availability_plan",
             "availability_plan_ids": [
@@ -311,8 +311,8 @@ class TestPmsWizardMassiveChanges(TestPms):
             room_type_double.id,
             room_type_single.id,
         ]
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         vals_wizard = {
             "massive_changes_on": "availability_plan",
             "availability_plan_ids": [(6, 0, [self.availability_plan1.id])],
@@ -370,8 +370,8 @@ class TestPmsWizardMassiveChanges(TestPms):
             self.pms_property1.id,
             pms_property2.id,
         ]
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         vals_wizard = {
             "massive_changes_on": "availability_plan",
             "availability_plan_ids": [(6, 0, [self.availability_plan1.id])],
@@ -420,8 +420,8 @@ class TestPmsWizardMassiveChanges(TestPms):
                     {
                         "massive_changes_on": "pricelist",
                         "pricelist_ids": [(6, 0, [self.pricelist1.id])],
-                        "start_date": fields.date.today(),
-                        "end_date": fields.date.today() + datetime.timedelta(days=days),
+                        "start_date": fields.Date.today(),
+                        "end_date": fields.Date.today() + datetime.timedelta(days=days),
                         "room_type_ids": [(6, 0, [room_type_double.id])],
                         "pms_property_ids": [self.pms_property1.id],
                         "price": 20,
@@ -442,8 +442,8 @@ class TestPmsWizardMassiveChanges(TestPms):
         Create pricelist item for 4 days and for all room types.
         """
         # ARRANGE
-        date_from = fields.date.today()
-        date_to = fields.date.today() + datetime.timedelta(days=3)
+        date_from = fields.Date.today()
+        date_to = fields.Date.today() + datetime.timedelta(days=3)
         num_room_types = self.env["pms.room.type"].search_count(
             [
                 "|",
@@ -484,8 +484,8 @@ class TestPmsWizardMassiveChanges(TestPms):
                 "class_id": self.room_type_class1.id,
             }
         )
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         price = 20
         min_quantity = 3
         vals = {
@@ -547,7 +547,7 @@ class TestPmsWizardMassiveChanges(TestPms):
             [0, 0, 0, 0, 0, 1, 0],
             [0, 0, 0, 0, 0, 0, 1],
         ]
-        date_from = fields.date.today()
+        date_from = fields.Date.today()
         date_to = date_from + datetime.timedelta(days=6)
         wizard = self.env["pms.massive.changes.wizard"].create(
             {
@@ -610,8 +610,8 @@ class TestPmsWizardMassiveChanges(TestPms):
             }
         )
         expected_pricelists = [self.pricelist1.id, pricelist2.id]
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         vals_wizard = {
             "massive_changes_on": "pricelist",
             "pricelist_ids": [(6, 0, [self.pricelist1.id, pricelist2.id])],
@@ -659,8 +659,8 @@ class TestPmsWizardMassiveChanges(TestPms):
                 "class_id": self.room_type_class1.id,
             }
         )
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         expected_product_ids = [
             room_type_double.product_id.id,
             room_type_single.product_id.id,
@@ -708,8 +708,8 @@ class TestPmsWizardMassiveChanges(TestPms):
         )
         child_breakfast = self._board_service_variant(board_service, "children")
         adult_breakfast = self._board_service_variant(board_service, "adults")
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
 
         def price_service(service, price):
             self.env["pms.massive.changes.wizard"].create(
@@ -751,8 +751,8 @@ class TestPmsWizardMassiveChanges(TestPms):
         """
         # ARRANGE
         service_spa = self.env["product.product"].create({"name": "Test Spa"})
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         wizard_result = self.env["pms.massive.changes.wizard"].create(
             {
                 "massive_changes_on": "pricelist",
@@ -791,8 +791,8 @@ class TestPmsWizardMassiveChanges(TestPms):
         """
         # ARRANGE
         service_spa = self.env["product.product"].create({"name": "Test Spa"})
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         wizard_result = self.env["pms.massive.changes.wizard"].create(
             {
                 "massive_changes_on": "pricelist",
@@ -839,8 +839,8 @@ class TestPmsWizardMassiveChanges(TestPms):
                 "company_id": self.env.ref("base.main_company").id,
             }
         )
-        date_from = fields.date.today()
-        date_to = fields.date.today()
+        date_from = fields.Date.today()
+        date_to = fields.Date.today()
         expected_properties = [
             self.pms_property1.id,
             pms_property2.id,

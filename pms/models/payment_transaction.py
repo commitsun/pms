@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class PaymentTransaction(models.Model):
@@ -34,7 +34,8 @@ class PaymentTransaction(models.Model):
             values.update(render_values)
         return (
             self.acquirer_id.with_context(
-                submit_class="btn btn-primary", submit_txt=submit_txt or _("Pay Now")
+                submit_class="btn btn-primary",
+                submit_txt=submit_txt or self.env._("Pay Now"),
             )
             .sudo()
             .render(
@@ -61,7 +62,7 @@ class PaymentTransaction(models.Model):
 
     def action_view_folios(self):
         action = {
-            "name": _("Folio(s)"),
+            "name": self.env._("Folio(s)"),
             "type": "ir.actions.act_window",
             "res_model": "pms.folio",
             "target": "current",
@@ -71,6 +72,6 @@ class PaymentTransaction(models.Model):
             action["res_id"] = folio_ids[0]
             action["view_mode"] = "form"
         else:
-            action["view_mode"] = "tree,form"
+            action["view_mode"] = "list,form"
             action["domain"] = [("id", "in", folio_ids)]
         return action

@@ -36,6 +36,6 @@ class AccountAnalyticDistribution(models.Model):
     def _get_distribution(self, vals):
         pms_property_id = self.env.context.get("pms_property_id")
         if pms_property_id:
-            vals["pms_property_id"] = pms_property_id
+            vals = {**vals, "pms_property_id": pms_property_id}
         res = super()._get_distribution(vals)
         return res

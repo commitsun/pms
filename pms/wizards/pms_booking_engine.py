@@ -1,6 +1,7 @@
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class BookingEngine(models.TransientModel):
@@ -113,8 +114,10 @@ class BookingEngine(models.TransientModel):
     )
 
     def _default_pms_property_id(self):
-        if self._context.get("default_folio_id"):
-            folio = self.env["pms.folio"].browse(self._context.get("default_folio_id"))
+        if self.env.context.get("default_folio_id"):
+            folio = self.env["pms.folio"].browse(
+                self.env.context.get("default_folio_id")
+            )
             return folio.pms_property_id.id
         else:
             return self.env.user.pms_property_id.id
@@ -169,7 +172,9 @@ class BookingEngine(models.TransientModel):
                 and not record.agency_id.invoice_to_agency == "always"
                 and not record.partner_name
             ):
-                record.partner_name = _("Reservation from ") + record.agency_id.name
+                record.partner_name = (
+                    self.env._("Reservation from ") + record.agency_id.name
+                )
             elif not record.partner_name:
                 record.partner_name = False
 
@@ -365,8 +370,8 @@ class AvailabilityWizard(models.TransientModel):
     def onchange_rooms_selected_qty(self):
         for record in self:
             if record.rooms_selected_qty > record.rooms_available_qty:
-                raise models.ValidationError(
-                    _(
+                raise ValidationError(
+                    self.env._(
                         "The number of selected rooms ({selected_qty}) cannot be "
                         "greater than the number of available rooms ({available_qty})."
                     ).format(

@@ -3,7 +3,7 @@
 # Copyright 2021 Eric Antones <eantones@nuobit.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_round
 
@@ -24,7 +24,7 @@ class PmsRoomType(models.Model):
     _price_derivation_max_depth = 10
 
     sequence = fields.Integer(
-        help="Field used to change the position of the room types in tree view.",
+        help="Field used to change the position of the room types in list view.",
         default=0,
     )
     product_id = fields.Many2one(
@@ -155,26 +155,33 @@ class PmsRoomType(models.Model):
         check_pms_properties=True,
     )
 
-    def name_get(self):
-        result = []
+    @api.depends("name")
+    @api.depends_context(
+        "checkin",
+        "checkout",
+        "pms_property_id",
+        "pricelist_id",
+        "sale_channel_id",
+        "agency_id",
+    )
+    def _compute_display_name(self):
         for room_type in self:
             name = room_type.name
-            if self._context.get("checkin") and self._context.get("checkout"):
+            if self.env.context.get("checkin") and self.env.context.get("checkout"):
                 pms_property = self.env["pms.property"].browse(
-                    self._context.get("pms_property_id")
+                    self.env.context.get("pms_property_id")
                 )
                 pms_property = pms_property.with_context(
-                    checkin=self._context.get("checkin"),
-                    checkout=self._context.get("checkout"),
+                    checkin=self.env.context.get("checkin"),
+                    checkout=self.env.context.get("checkout"),
                     room_type_id=room_type.id,
-                    pricelist_id=self._context.get("pricelist_id") or False,
-                    sale_channel_id=self._context.get("sale_channel_id") or False,
-                    agency_id=self._context.get("agency_id") or False,
+                    pricelist_id=self.env.context.get("pricelist_id") or False,
+                    sale_channel_id=self.env.context.get("sale_channel_id") or False,
+                    agency_id=self.env.context.get("agency_id") or False,
                 )
                 avail = pms_property.availability
                 name += " (%s)" % avail
-            result.append((room_type.id, name))
-        return result
+            room_type.display_name = name
 
     def action_open_inventory_rules(self):
         """Open the inventory rules of this room type.
@@ -238,7 +245,7 @@ class PmsRoomType(models.Model):
         for record in self:
             if record.max_occupancy and record.default_occupancy > record.max_occupancy:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The default occupancy of %(room_type)s can't be "
                         "higher than the occupancy it guarantees (%(max)s)",
                         room_type=record.display_name,
@@ -283,7 +290,7 @@ class PmsRoomType(models.Model):
                 res[rec.default_code], res_priority[rec.default_code] = rec.id, priority
             elif priority == res_priority[rec.default_code]:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "Integrity error: There's multiple room types "
                         "with the same code %s and properties"
                     )
@@ -293,7 +300,9 @@ class PmsRoomType(models.Model):
 
     @api.constrains("default_code", "pms_property_ids", "company_id")
     def _check_code_property_company_uniqueness(self):
-        msg = _("Already exists another room type with the same code and properties")
+        msg = self.env._(
+            "Already exists another room type with the same code and properties"
+        )
         for rec in self:
             if not rec.pms_property_ids:
                 if self.search(
@@ -322,9 +331,9 @@ class PmsRoomType(models.Model):
         ``_price_derivation_max_depth``: refuse both when they are set up
         rather than when selling.
         """
-        if not self._check_recursion(parent="price_base_room_type_id"):
+        if self._has_cycle("price_base_room_type_id"):
             raise ValidationError(
-                _(
+                self.env._(
                     "A room type cannot derive its price from itself, directly "
                     "or through other room types."
                 )
@@ -336,7 +345,7 @@ class PmsRoomType(models.Model):
             depth = room_type._get_price_derivation_depth()
             if depth > self._price_derivation_max_depth:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The price of %(room_type)s is derived through too many "
                         "levels.",
                         room_type=room_type.display_name,
@@ -353,10 +362,12 @@ class PmsRoomType(models.Model):
                 and room_type.price_derivation_value <= -100
             ):
                 raise ValidationError(
-                    _("A percentage variation must be greater than -100%.")
+                    self.env._("A percentage variation must be greater than -100%.")
                 )
             if room_type.price_derivation_rounding < 0:
-                raise ValidationError(_("The price rounding can't be negative."))
+                raise ValidationError(
+                    self.env._("The price rounding can't be negative.")
+                )
 
     # ORM Overrides
     # TODO: Review Check product fields default values to room
@@ -367,7 +378,7 @@ class PmsRoomType(models.Model):
                 {
                     "purchase_ok": False,
                     "sale_ok": False,
-                    "detailed_type": "service",
+                    "type": "service",
                 }
             )
         return super().create(vals_list)

@@ -1,6 +1,6 @@
 import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 from ..models import date_ranges
 
@@ -23,9 +23,9 @@ class AvailabilityWizard(models.TransientModel):
             ("availability_plan", "Availability Plan"),
         ],
         default=lambda self: "availability_plan"
-        if self._context.get("availability_plan_id")
+        if self.env.context.get("availability_plan_id")
         else "pricelist"
-        if self._context.get("pricelist_id")
+        if self.env.context.get("pricelist_id")
         else "availability_plan",
         required=True,
     )
@@ -228,10 +228,10 @@ class AvailabilityWizard(models.TransientModel):
     )
 
     def _default_avail_readonly(self):
-        return True if self._context.get("availability_plan_id") else False
+        return True if self.env.context.get("availability_plan_id") else False
 
     def _default_pricelist_readonly(self):
-        return True if self._context.get("pricelist_id") else False
+        return True if self.env.context.get("pricelist_id") else False
 
     @api.depends("massive_changes_on")
     def _compute_allowed_pricelist_ids(self):
@@ -260,7 +260,7 @@ class AvailabilityWizard(models.TransientModel):
         for record in self:
             # The pricelist the wizard is opened from may not be set yet
             pricelists = record.pricelist_ids or self.env["product.pricelist"].browse(
-                self._context.get("pricelist_id")
+                self.env.context.get("pricelist_id")
             )
             room_types = self.env["pms.room.type"]
             for pricelist in pricelists:
@@ -375,11 +375,11 @@ class AvailabilityWizard(models.TransientModel):
     )
     def _compute_rules_to_overwrite(self):
         for record in self:
-            if not record.availability_plan_ids and self._context.get(
+            if not record.availability_plan_ids and self.env.context.get(
                 "availability_plan_id"
             ):
                 record.availability_plan_ids = [
-                    (4, self._context.get("availability_plan_id"))
+                    (4, self.env.context.get("availability_plan_id"))
                 ]
                 record.massive_changes_on = "availability_plan"
 
@@ -407,8 +407,8 @@ class AvailabilityWizard(models.TransientModel):
     )
     def _compute_pricelist_items_to_overwrite(self):
         for record in self:
-            if not record.pricelist_ids and self._context.get("pricelist_id"):
-                record.pricelist_ids = [(4, self._context.get("pricelist_id"))]
+            if not record.pricelist_ids and self.env.context.get("pricelist_id"):
+                record.pricelist_ids = [(4, self.env.context.get("pricelist_id"))]
                 record.massive_changes_on = "pricelist"
 
             if (
@@ -695,7 +695,7 @@ class AvailabilityWizard(models.TransientModel):
     def continue_massive_changes(self):
         self.apply_massive_changes()
         return {
-            "name": _("Massive changes on Pricelist and Availability Plans"),
+            "name": self.env._("Massive changes on Pricelist and Availability Plans"),
             "res_model": "pms.massive.changes.wizard",
             "type": "ir.actions.act_window",
             "view_id": self.env.ref("pms.massive_changes_wizard").id,

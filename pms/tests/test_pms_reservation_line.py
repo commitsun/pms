@@ -168,8 +168,8 @@ class TestPmsReservationLines(TestPms):
         classes, the reservation is modified correctly.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation_vals = {
             "checkin": checkin,
             "checkout": checkout,
@@ -207,8 +207,8 @@ class TestPmsReservationLines(TestPms):
         self.room1.write({"sequence": 1, "assignment_sequence": 3})
         self.room2.write({"sequence": 2, "assignment_sequence": 2})
         self.room3.write({"sequence": 3, "assignment_sequence": 1})
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
 
         # ACT
         reservation = self.env["pms.reservation"].create(
@@ -260,8 +260,8 @@ class TestPmsReservationLines(TestPms):
         classes, the reservation raises an error.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=3)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=3)
         reservation_vals = {
             "checkin": checkin,
             "checkout": checkout,
@@ -296,8 +296,8 @@ class TestPmsReservationLines(TestPms):
         not consume availability.
         """
         # ARRANGE
-        checkin = fields.date.today()
-        checkout = fields.date.today() + datetime.timedelta(days=2)
+        checkin = fields.Date.today()
+        checkout = fields.Date.today() + datetime.timedelta(days=2)
         # room1 is taken the first night, room2 the second night,
         # so no active double room is free for the entire stay
         self.env["pms.reservation"].create(
@@ -371,8 +371,8 @@ class TestPmsReservationLines(TestPms):
         )
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "preferred_room_id": self.room1.id,
                 "adults": 2,
                 "partner_id": self.partner1.id,
@@ -407,8 +407,8 @@ class TestPmsReservationLines(TestPms):
         )
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "preferred_room_id": self.room1.id,
                 "adults": 2,
                 "partner_id": self.partner1.id,
@@ -446,8 +446,8 @@ class TestPmsReservationLines(TestPms):
         )
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "preferred_room_id": self.room1.id,
                 "adults": 2,
                 "partner_id": self.partner1.id,
@@ -484,8 +484,8 @@ class TestPmsReservationLines(TestPms):
         )
         reservation = self.env["pms.reservation"].create(
             {
-                "checkin": fields.date.today(),
-                "checkout": fields.date.today() + datetime.timedelta(days=3),
+                "checkin": fields.Date.today(),
+                "checkout": fields.Date.today() + datetime.timedelta(days=3),
                 "preferred_room_id": self.room1.id,
                 "adults": 2,
                 "partner_id": self.partner1.id,

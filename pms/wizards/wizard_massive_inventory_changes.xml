@@ -25,10 +25,7 @@
                 </group>
                 <group string="Days of the week">
                     <field name="apply_on_all_week" />
-                    <div
-                        colspan="2"
-                        attrs="{'invisible': [('apply_on_all_week', '=', True)]}"
-                    >
+                    <div colspan="2" invisible="apply_on_all_week">
                         <field name="apply_on_monday" />
                         <label for="apply_on_monday" />
                         <field name="apply_on_tuesday" />
@@ -53,12 +50,14 @@
                     <field name="level" />
                     <field
                         name="sale_channel_id"
-                        attrs="{'invisible': [('level', '!=', 'sale_channel')], 'required': [('level', '=', 'sale_channel')]}"
+                        invisible="level != 'sale_channel'"
+                        required="level == 'sale_channel'"
                     />
                     <field
                         name="agency_id"
                         options="{'no_create': True}"
-                        attrs="{'invisible': [('level', '!=', 'agency')], 'required': [('level', '=', 'agency')]}"
+                        invisible="level != 'agency'"
+                        required="level == 'agency'"
                     />
                 </group>
                 <group string="Inventory">
@@ -66,14 +65,16 @@
                         <field name="apply_quota" widget="boolean_toggle" />
                         <field
                             name="quota"
-                            attrs="{'invisible': [('apply_quota', '=', False)], 'required': [('apply_quota', '=', True)]}"
+                            invisible="not apply_quota"
+                            required="apply_quota"
                         />
                     </group>
                     <group>
                         <field name="apply_max_avail" widget="boolean_toggle" />
                         <field
                             name="max_avail"
-                            attrs="{'invisible': [('apply_max_avail', '=', False)], 'required': [('apply_max_avail', '=', True)]}"
+                            invisible="not apply_max_avail"
+                            required="apply_max_avail"
                         />
                     </group>
                     <div colspan="2" class="text-muted">
