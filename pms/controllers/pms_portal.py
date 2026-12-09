@@ -209,7 +209,14 @@ class PaymentPortal(payment_portal.PaymentPortal):
             custom_create_values={"folio_ids": [Command.set([folio_id])]},
             **kwargs,
         )
-
+        # The payment page lands on the generic confirmation page, which needs
+        # the transaction and a payment access token in its URL.
+        self._update_landing_route(
+            tx_sudo,
+            payment_utils.generate_access_token(
+                tx_sudo.partner_id.id, tx_sudo.amount, tx_sudo.currency_id.id
+            ),
+        )
         return tx_sudo._get_processing_values()
 
     # Payment overrides

@@ -47,13 +47,15 @@ class PaymentTransaction(models.Model):
         )
 
     @api.model
-    def _compute_reference_prefix(self, provider_code, separator, **values):
-        if provider_code == "redsys" and "reference" in values:
-            values["reference"] = values["reference"][-8:]
-        reference = super()._compute_reference_prefix(
-            provider_code, separator=separator, **values
-        )
-        return reference
+    def _compute_reference_prefix(self, separator, **values):
+        """Reference of a folio payment: the last 8 characters of the folio name"""
+        command_list = values.get("folio_ids")
+        if command_list:
+            folio_ids = self._fields["folio_ids"].convert_to_cache(command_list, self)
+            folios = self.env["pms.folio"].browse(folio_ids).exists()
+            if len(folios) == len(folio_ids):
+                return separator.join(folio.name[-8:] for folio in folios)
+        return super()._compute_reference_prefix(separator, **values)
 
     @api.depends("folio_ids")
     def _compute_folio_ids_nbr(self):
