@@ -8,7 +8,6 @@
             <field name="lastname" position="after">
                 <field name="lastname2" />
             </field>
-
         </field>
     </record>
 
@@ -55,5 +54,4 @@
             </field>
         </field>
     </record>
-
 </odoo>
