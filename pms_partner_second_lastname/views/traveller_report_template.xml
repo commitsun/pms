@@ -4,5 +4,8 @@
         <xpath expr="//span[@t-field='docs.lastname']" position="after">
             <span t-field="docs.lastname2" />
         </xpath>
+        <xpath expr="(//span[@t-field='docs.lastname'])[2]" position="after">
+            <span t-field="docs.lastname2" />
+        </xpath>
     </template>
 </odoo>
