@@ -8782,6 +8782,7 @@ msgstr "Propiedad con acceso al elemento;"
 #: model_terms:ir.ui.view,arch_db:pms.view_account_journal_search
 #: model_terms:ir.ui.view,arch_db:pms.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:pms.view_account_move_line_filter
+#: model:ir.model.fields,field_description:pms.field_pms_board_service_component__pms_property_id
 msgid "Property"
 msgstr "Hotel"
 
@@ -9552,6 +9553,7 @@ msgstr "Habitación destino"
 #: model_terms:ir.ui.view,arch_db:pms.pms_room_type_view_search
 #: model_terms:ir.ui.view,arch_db:pms.pms_room_view_form
 #: model_terms:ir.ui.view,arch_db:pms.pms_room_view_search
+#: model:ir.model.fields,field_description:pms.field_pms_board_service_component__pms_room_type_id
 msgid "Room Type"
 msgstr "Tipo de Habitación"
 
@@ -15392,3 +15394,28 @@ msgstr ""
 
 #~ msgid "host state"
 #~ msgstr "Provincia"
+
+#. module: pms
+#. odoo-python
+#: code:addons/pms/models/pms_board_service_legacy.py:0
+#, python-format
+msgid "A product consumed in a room type needs its property."
+msgstr "Un producto consumido en un tipo de habitación necesita su propiedad."
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_board_service_component__pms_property_id
+msgid ""
+"Consumed only in this property, instead of the products without property. "
+"Empty for the properties without products of their own"
+msgstr ""
+"Solo se consume en esta propiedad, en lugar de los productos sin propiedad. "
+"Vacío para las propiedades sin productos propios"
+
+#. module: pms
+#: model:ir.model.fields,help:pms.field_pms_board_service_component__pms_room_type_id
+msgid ""
+"Consumed only in this room type of the property, instead of the products of "
+"the property. Empty for all its room types"
+msgstr ""
+"Solo se consume en este tipo de habitación de la propiedad, en lugar de los "
+"productos de la propiedad. Vacío para todos sus tipos de habitación"
