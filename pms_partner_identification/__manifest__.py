@@ -1,6 +1,6 @@
 {
     "name": "PMS partner identification",
-    "version": "16.0.2.4.0",
+    "version": "19.0.1.0.0",
     "summary": "Add identification models in pms",
     "development_status": "Beta",
     "category": "Generic Modules/Property Management System",
@@ -12,11 +12,6 @@
         "pms",
         "partner_identification",
     ],
-    "external_dependencies": {
-        "python": [
-            "openupgradelib",
-        ],
-    },
     "data": [
         "views/pms_checkin_partner.xml",
         "views/res_partner_id_category.xml",
@@ -25,6 +20,4 @@
     ],
     "installable": True,
     "application": False,
-    "pre_init_hook": "pre_init_hook",
-    "post_init_hook": "post_init_hook",
 }

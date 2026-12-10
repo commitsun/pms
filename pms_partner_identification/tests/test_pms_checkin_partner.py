@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.pms.tests.common import TestPms
 
@@ -179,3 +179,56 @@ class TestPmsCheckinPartner(TestPms):
         self.assertEqual(doc.category_id, self.doc_type)
         found_partner = self.checkin1._get_partner_by_document("12345", self.doc_type)
         self.assertEqual(found_partner, self.host1)
+
+    def test_national_id_validation(self):
+        """The national ID number is validated with the document country"""
+        national_id = self.env.ref(
+            "pms_partner_identification.document_type_national_id"
+        )
+        spain = self.env.ref("base.es")
+        with self.assertRaises(ValidationError):
+            self.checkin1.write(
+                {
+                    "document_type": national_id.id,
+                    "document_country_id": spain.id,
+                    "document_number": "12345678A",
+                }
+            )
+        self.checkin1.write(
+            {
+                "document_type": national_id.id,
+                "document_country_id": spain.id,
+                "document_number": "12345678Z",
+            }
+        )
+        doc = self.host1.id_numbers.filtered(lambda d: d.category_id == national_id)
+        self.assertEqual(doc.name, "12345678Z")
+
+    def test_validation_checks_every_checkin(self):
+        """A document type without validation code does not skip the
+        validation of the other checkins"""
+        national_id = self.env.ref(
+            "pms_partner_identification.document_type_national_id"
+        )
+        host2 = self.env["res.partner"].create({"name": "Ricardo"})
+        checkin2 = self.env["pms.checkin.partner"].create(
+            {
+                "partner_id": host2.id,
+                "reservation_id": self.reservation_1.id,
+            }
+        )
+        checkin2.with_context(id_no_validate=True).write(
+            {
+                "document_type": national_id.id,
+                "document_country_id": self.env.ref("base.es").id,
+                "document_number": "12345678A",
+            }
+        )
+        with self.assertRaises(ValidationError):
+            (self.checkin1 | checkin2).validate_id_number()
+
+    def test_validation_code_error_names_document_type(self):
+        """A failing validation code is reported with the document type"""
+        self.doc_type.validation_code = "failed = 1 / 0"
+        with self.assertRaisesRegex(UserError, self.doc_type.name):
+            self.checkin1.validate_id_number()

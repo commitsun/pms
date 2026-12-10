@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 
@@ -31,7 +31,6 @@ class PmsCheckinPartner(models.Model):
     )
 
     document_country_id = fields.Many2one(
-        string="Document Country",
         help="Country of the document",
         comodel_name="res.country",
         compute="_compute_partner_document_data",
@@ -103,27 +102,26 @@ class PmsCheckinPartner(models.Model):
                     self.env.context.get("id_no_validate")
                     or not record.document_type.validation_code
                 ):
-                    return
+                    continue
                 eval_context = record._validation_eval_context(id_number)
                 try:
                     safe_eval(
                         record.document_type.validation_code,
                         eval_context,
                         mode="exec",
-                        nocopy=True,
                     )
                 except Exception as e:
                     raise UserError(
-                        _(
+                        self.env._(
                             "Error when evaluating the id_category "
                             "validation code:\n %(name)s \n(%(error)s)",
-                            name=self.name,
+                            name=record.document_type.name,
                             error=e,
                         )
                     ) from e
                 if eval_context.get("failed", False):
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "%(doc_number)s is not a valid %(doc_type)s identifier",
                             doc_number=record.document_number,
                             doc_type=record.document_type.name,
@@ -140,7 +138,7 @@ class PmsCheckinPartner(models.Model):
                     not in record.document_type.country_ids
                 ):
                     raise ValidationError(
-                        _("Document type and country of document do not match")
+                        self.env._("Document type and country of document do not match")
                     )
 
     @api.model

@@ -5,7 +5,7 @@
         <field name="code">D</field>
         <field name="priority">10</field>
         <field name="validation_code">
-failed = not id_number.partner_id.simple_vat_check(id_number.country_id.code, id_number.name)
+failed = not id_number.partner_id._check_vat_number(id_number.country_id.code, id_number.name)
         </field>
     </record>
     <record id="document_type_passport" model="res.partner.id_category">
