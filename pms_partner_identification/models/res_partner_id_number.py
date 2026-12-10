@@ -5,8 +5,7 @@ class ResPartnerIdNumber(models.Model):
     _inherit = "res.partner.id_number"
 
     category_id = fields.Many2one(
-        domain="['|', ('country_ids', '=', False),"
-        " ('country_ids', 'in', country_id)]",
+        domain="['|', ('country_ids', '=', False), ('country_ids', 'in', country_id)]",
     )
     country_id = fields.Many2one(
         string="Country",
