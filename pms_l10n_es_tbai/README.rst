@@ -21,29 +21,30 @@ PMS TicketBAI Integration
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fpms-lightgray.png?logo=github
-    :target: https://github.com/OCA/pms/tree/16.0/pms_l10n_es_tbai
+    :target: https://github.com/OCA/pms/tree/19.0/pms_l10n_es_tbai
     :alt: OCA/pms
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/pms-16-0/pms-16-0-pms_l10n_es_tbai
+    :target: https://translation.odoo-community.org/projects/pms-19-0/pms-19-0-pms_l10n_es_tbai
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/pms&target_branch=16.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/pms&target_branch=19.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-This module integrates PMS (Property Management System) with the official
-Odoo TicketBAI EDI module (``l10n_es_edi_tbai``).
+This module integrates PMS (Property Management System) with the
+official Odoo TicketBAI EDI module (``l10n_es_edi_tbai``).
 
 It ensures that invoices issued to the PMS anonymous/various partner
-(``pms.various_pms_partner``) are correctly identified as simplified invoices
-in the TicketBAI XML submission, so that no recipient data is included in the
-XML and the ``FacturaSimplificada`` flag is set to ``S``.
+(``pms.various_pms_partner``) are correctly identified as simplified
+invoices in the TicketBAI XML submission, so that no recipient data is
+included in the XML and the ``FacturaSimplificada`` flag is set to
+``S``.
 
-Without this module, simplified invoices created from PMS would fail with
-TicketBAI error **B4_2000012** ("Country code is mandatory when ID Type is
-not NIF-IVA"), because the system would try to include recipient data for a
-partner that has no VAT or country configured.
+Without this module, simplified invoices created from PMS would fail
+with TicketBAI error **B4_2000012** ("Country code is mandatory when ID
+Type is not NIF-IVA"), because the system would try to include recipient
+data for a partner that has no VAT or country configured.
 
 **Table of contents**
 
@@ -56,7 +57,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/pms/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/pms/issues/new?body=module:%20pms_l10n_es_tbai%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/pms/issues/new?body=module:%20pms_l10n_es_tbai%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -64,19 +65,19 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
 * Commit [Sun]
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* `Commit [Sun] <https://www.commitsun.com>`__:
+- `Commit [Sun] <https://www.commitsun.com>`__:
 
-  * Dario Lodeiros
+  - Dario Lodeiros
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
 This module is maintained by the OCA.
 
@@ -88,6 +89,6 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/pms <https://github.com/OCA/pms/tree/16.0/pms_l10n_es_tbai>`_ project on GitHub.
+This module is part of the `OCA/pms <https://github.com/OCA/pms/tree/19.0/pms_l10n_es_tbai>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.
