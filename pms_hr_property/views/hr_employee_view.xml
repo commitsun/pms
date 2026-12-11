@@ -5,7 +5,7 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form" />
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='coach_id']" position="after">
+            <xpath expr="//field[@name='parent_id']" position="after">
                 <field
                     name="property_ids"
                     widget="many2many_tags"
