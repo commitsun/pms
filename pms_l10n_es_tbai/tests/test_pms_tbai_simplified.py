@@ -14,8 +14,7 @@ class TestPmsTbaiSimplified(TestEsEdiTbaiCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.various_partner = cls.env.ref("pms.various_pms_partner")
-        cls.sii_simplified_partner = cls.env.ref("l10n_es_edi_sii.partner_simplified")
-        cls.edi_format = cls.env.ref("l10n_es_edi_tbai.edi_es_tbai")
+        cls.sii_simplified_partner = cls.env.ref("l10n_es.partner_simplified")
 
     def _create_invoice(self, partner):
         return self.env["account.move"].create(
@@ -29,7 +28,7 @@ class TestPmsTbaiSimplified(TestEsEdiTbaiCommon):
                         0,
                         {
                             "product_id": self.product_a.id,
-                            "price_unit": 100.0,
+                            "price_unit": 1000.0,
                             "quantity": 1,
                             "tax_ids": [
                                 (6, 0, self._get_tax_by_xml_id("s_iva21b").ids)
@@ -43,27 +42,28 @@ class TestPmsTbaiSimplified(TestEsEdiTbaiCommon):
     def test_pms_various_partner_is_simplified(self):
         """PMS various partner must be detected as simplified invoice."""
         invoice = self._create_invoice(self.various_partner)
-        self.assertTrue(invoice._is_l10n_es_tbai_simplified())
+        self.assertTrue(invoice.l10n_es_is_simplified)
 
     def test_sii_simplified_partner_still_works(self):
         """Original SII simplified partner must still be detected."""
         invoice = self._create_invoice(self.sii_simplified_partner)
-        self.assertTrue(invoice._is_l10n_es_tbai_simplified())
+        self.assertTrue(invoice.l10n_es_is_simplified)
 
     def test_regular_partner_not_simplified(self):
         """A regular partner must not be detected as simplified."""
         invoice = self._create_invoice(self.partner_b)
-        self.assertFalse(invoice._is_l10n_es_tbai_simplified())
+        self.assertFalse(invoice.l10n_es_is_simplified)
 
     def test_xml_no_destinatarios_for_pms_various_partner(self):
         """XML for PMS various partner must not contain Destinatarios
         and must have FacturaSimplificada=S."""
         invoice = self._create_invoice(self.various_partner)
+        # The TicketBAI document takes its name from the invoice number
+        invoice.name = "INV/01"
         with freeze_time(self.frozen_today):
-            result = self.edi_format._get_l10n_es_tbai_invoice_xml(
-                invoice, cancel=False
-            )
-            xml_doc = result[invoice]["xml_file"]
+            edi_document = invoice._l10n_es_tbai_create_edi_document(cancel=False)
+            edi_document._generate_xml(invoice._l10n_es_tbai_get_values(cancel=False))
+            xml_doc = edi_document._get_xml()
             xml_doc.remove(xml_doc.find("Signature", namespaces=NS_MAP))
             sujetos = xml_doc.find("Sujetos", namespaces={"T": "urn:ticketbai:emision"})
             destinatarios = sujetos.find(

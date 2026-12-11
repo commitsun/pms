@@ -4,7 +4,13 @@ from odoo import models
 class AccountMove(models.Model):
     _inherit = "account.move"
 
-    def _is_l10n_es_tbai_simplified(self):
-        if self.commercial_partner_id == self.env.ref("pms.various_pms_partner"):
-            return True
-        return super()._is_l10n_es_tbai_simplified()
+    # pylint: disable=W8110
+    def _compute_l10n_es_is_simplified(self):
+        super()._compute_l10n_es_is_simplified()
+        various_partner = self.env.ref("pms.various_pms_partner")
+        for move in self:
+            if (
+                move.country_code == "ES"
+                and move.commercial_partner_id == various_partner
+            ):
+                move.l10n_es_is_simplified = True
