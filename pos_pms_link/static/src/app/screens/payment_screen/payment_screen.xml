@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+
+    <t
+        t-name="pos_pms_link.PaymentScreenMethods"
+        t-inherit="point_of_sale.PaymentScreenMethods"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//div[hasclass('paymentmethods')]" position="inside">
+            <div
+                t-if="pos.config.pay_on_reservation and paymentLines.length == 0"
+                class="button paymentmethod pay-on-reservation btn btn-secondary btn-lg lh-lg flex-fill d-flex align-items-center"
+                role="button"
+                t-on-click="() => this.selectPmsReservation()"
+            >
+                <span class="payment-name">Reservation</span>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

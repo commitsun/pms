@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+
+    <t
+        t-name="pos_pms_link.OrderReceipt"
+        t-inherit="point_of_sale.OrderReceipt"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <div t-if="order.paid_on_reservation" class="pt-3 reservation-signature">
+                Signature: <br /><br />
+                <span t-esc="order.pms_reservation_id?.partner_name or ''" /><br />
+                -------------------
+            </div>
+        </xpath>
+    </t>
+
+</templates>

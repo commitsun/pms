@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+
+    <t
+        t-name="pos_pms_link.CashMovePopup"
+        t-inherit="point_of_sale.CashMovePopup"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//div[hasclass('form-floating')]" position="before">
+            <div
+                t-if="showCashMovePartner"
+                class="cash-move-partner d-flex align-items-center gap-3 mb-2"
+            >
+                <button
+                    t-if="!state.noCashMovePartner"
+                    class="btn btn-secondary btn-lg set-cash-move-partner"
+                    t-on-click="() => this.selectCashMovePartner()"
+                >
+                    <i class="fa fa-user me-1" role="img" aria-label="Customer" />
+                    <t
+                        t-if="state.cashMovePartner"
+                        t-esc="state.cashMovePartner.name"
+                    />
+                    <t t-else="">Customer</t>
+                </button>
+                <div class="form-check">
+                    <input
+                        type="checkbox"
+                        id="no-cash-move-partner"
+                        class="form-check-input"
+                        t-att-checked="state.noCashMovePartner"
+                        t-on-click="() => this.toggleNoCashMovePartner()"
+                    />
+                    <label class="form-check-label" for="no-cash-move-partner">
+                        No Partner
+                    </label>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

@@ -21,7 +21,8 @@ from odoo import api, fields, models
 
 
 class PMSServiceLine(models.Model):
-    _inherit = "pms.service.line"
+    _name = "pms.service.line"
+    _inherit = ["pms.service.line", "pos.load.mixin"]
 
     pos_order_line_ids = fields.One2many(
         string="POS lines",
@@ -30,13 +31,22 @@ class PMSServiceLine(models.Model):
     )
 
     @api.model
-    def search_read(self, domain=None, fields=None, offset=0, limit=None, order=None):
-        if self.env.context.get("pos_user_force", False):
-            return (
-                super()
-                .sudo()
-                .with_context(pos_user_force=False)
-                .search_read(domain, fields, offset, limit, order)
-            )
-        else:
-            return super().search_read(domain, fields, offset, limit, order)
+    def _load_pos_data_domain(self, data, config):
+        service_line_ids = {
+            line["pms_service_line_id"]
+            for line in data.get("pos.order.line", [])
+            if line.get("pms_service_line_id")
+        }
+        return [("id", "in", list(service_line_ids))]
+
+    @api.model
+    def _load_pos_data_fields(self, config):
+        return ["id", "date", "day_qty", "product_id", "reservation_id"]
+
+    @api.model
+    def _load_pos_data_search_read(self, data, config):
+        # The POS users may not be PMS users: the domain limits the read to
+        # the service lines of the orders loaded in the POS
+        return super(PMSServiceLine, self.sudo())._load_pos_data_search_read(
+            data, config
+        )

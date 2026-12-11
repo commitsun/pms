@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_pms_link.ReservationListPopup">
+        <Dialog title="title" size="'xl'">
+            <t t-if="state.detailIsShown">
+                <t t-set="reservation" t-value="selectedReservation" />
+                <section class="reservation-details">
+                    <h3 t-esc="reservation.name" />
+                    <div>Name: <span t-esc="reservation.partner_name" /></div>
+                    <div>Checkin: <span t-esc="reservation.checkin" /></div>
+                    <div>Checkout: <span t-esc="reservation.checkout" /></div>
+                    <div>Adults: <span t-esc="reservation.adults" /></div>
+                    <div>Children: <span t-esc="reservation.children" /></div>
+                    <div>Internal comment: <span
+                        t-esc="reservation.folio_internal_comment"
+                    /></div>
+                    <h3 class="mt-3">Services:</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Lines</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                t-foreach="reservation.services"
+                                t-as="service"
+                                t-key="service.id"
+                            >
+                                <td t-esc="service.name" />
+                                <td>
+                                    <ul>
+                                        <li
+                                            t-foreach="service.lines"
+                                            t-as="line"
+                                            t-key="line.id"
+                                        >
+                                            <span t-esc="line.date" /> - <span
+                                            t-esc="line.product"
+                                        /> - <span t-esc="line.day_qty" />
+                                        </li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </t>
+            <t t-else="">
+                <input
+                    class="form-control form-control-lg mb-2 reservation-search"
+                    placeholder="Search Reservations..."
+                    t-model="state.query"
+                />
+                <table class="table table-hover reservation-list">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Partner name</th>
+                            <th>Room</th>
+                            <th>Checkin</th>
+                            <th>Checkout</th>
+                            <th>Adults</th>
+                            <th>Children</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            t-foreach="reservations"
+                            t-as="reservation"
+                            t-key="reservation.id"
+                            class="reservation-line"
+                            t-att-class="{'table-active': reservation.id === state.selectedReservationId}"
+                            t-on-click="() => this.clickReservation(reservation)"
+                        >
+                            <td t-esc="reservation.name" />
+                            <td t-esc="reservation.partner_name" />
+                            <td t-esc="reservation.rooms" />
+                            <td t-esc="reservation.checkin" />
+                            <td t-esc="reservation.checkout" />
+                            <td t-esc="reservation.adults" />
+                            <td t-esc="reservation.children" />
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <t t-set-slot="footer">
+                <button
+                    t-if="!state.detailIsShown"
+                    class="btn btn-primary btn-lg set-reservation"
+                    t-att-disabled="!state.selectedReservationId"
+                    t-on-click="confirm"
+                >Set Reservation</button>
+                <button
+                    t-if="!state.detailIsShown"
+                    class="btn btn-secondary btn-lg view-reservation"
+                    t-att-disabled="!state.selectedReservationId"
+                    t-on-click="showDetails"
+                >View</button>
+                <button class="btn btn-secondary btn-lg" t-on-click="back">
+                    <t t-if="state.detailIsShown">Back</t>
+                    <t t-else="">Discard</t>
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

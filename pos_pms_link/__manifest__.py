@@ -21,7 +21,7 @@
 {
     "name": "POS PMS link",
     "summary": "Allows to use PMS reservations on the POS interface",
-    "version": "16.0.1.1.0",
+    "version": "19.0.1.0.0",
     "author": "Comunitea Servicios Tecnológicos S.L., Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/pms",
     "license": "AGPL-3",
@@ -32,21 +32,16 @@
         "pos_hr",
     ],
     "data": [
-        # "views/assets_common.xml",
         "views/pms_service_line.xml",
         "views/pos_order.xml",
         "views/res_config_settings.xml",
     ],
-    "demo": [],
     "assets": {
-        "point_of_sale.assets": [
-            "pos_pms_link/static/src/js/*.js",
-            "pos_pms_link/static/src/js/*/*.js",
-            "pos_pms_link/static/src/js/*/*/*.js",
-            "pos_pms_link/static/src/xml/*.xml",
-            "pos_pms_link/static/src/xml/*/*.xml",
-            "pos_pms_link/static/src/xml/*/*/*.xml",
-            "pos_pms_link/static/src/scss/*.scss",
+        "point_of_sale._assets_pos": [
+            "pos_pms_link/static/src/app/**/*",
+        ],
+        "web.assets_tests": [
+            "pos_pms_link/static/tests/tours/**/*",
         ],
     },
     "installable": True,

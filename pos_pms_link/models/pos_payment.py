@@ -25,13 +25,9 @@ class PosPayment(models.Model):
 
     @api.constrains("payment_method_id")
     def _check_payment_method_id(self):
-        for payment in self:
-            if (
-                payment.session_id.config_id.pay_on_reservation
-                and payment.session_id.config_id.pay_on_reservation_method_id
-                == payment.payment_method_id
-            ):
-                continue
-            else:
-                super(PosPayment, payment)._check_payment_method_id()
-        return
+        reservation_payments = self.filtered(
+            lambda payment: payment.session_id.config_id.pay_on_reservation
+            and payment.payment_method_id
+            == payment.session_id.config_id.pay_on_reservation_method_id
+        )
+        return super(PosPayment, self - reservation_payments)._check_payment_method_id()
