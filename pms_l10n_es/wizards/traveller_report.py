@@ -759,9 +759,7 @@ class TravellerReport(models.TransientModel):
             ("send_attempt_count", "<", 3),
         ]
         if pms_ses_communication_id:
-            # Send by 100 at a time
-            # to avoid sending too many requests at once
-            domain.append(("id", "=", pms_ses_communication_id), limit=100)
+            domain.append(("id", "=", pms_ses_communication_id))
         for communication in self.env["pms.ses.communication"].search(domain):
             data = False
             communication.send_attempt_count += 1
