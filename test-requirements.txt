@@ -1,1 +1,2 @@
 odoo-addon-partner_second_lastname @ git+https://github.com/OCA/partner-contact.git@refs/pull/2207/head#subdirectory=partner_second_lastname
+odoo-addon-account_move_budget @ git+https://github.com/OCA/account-financial-tools.git@refs/pull/2236/head#subdirectory=account_move_budget
