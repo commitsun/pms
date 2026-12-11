@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class PmsIneTourismCategory(models.Model):
@@ -8,9 +8,7 @@ class PmsIneTourismCategory(models.Model):
     type = fields.Char(required=True)
     category = fields.Char(required=True)
 
-    def name_get(self):
-        data = []
+    @api.depends("type", "category")
+    def _compute_display_name(self):
         for record in self:
-            display_value = record.category + " (" + record.type + ") "
-            data.append((record.id, display_value))
-        return data
+            record.display_name = record.category + " (" + record.type + ") "

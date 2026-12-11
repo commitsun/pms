@@ -3,7 +3,7 @@
 
 {
     "name": "PMS Spanish Adaptation",
-    "version": "16.0.2.5.0",
+    "version": "19.0.1.0.0",
     "author": "Commit [Sun], Odoo Community Association (OCA)",
     "license": "AGPL-3",
     "application": True,
@@ -23,13 +23,6 @@
         "pms_partner_second_lastname",
         "pms_partner_identification",
     ],
-    "external_dependencies": {
-        "python": [
-            "bs4",
-            "pycountry",
-            "openupgradelib",
-        ],
-    },
     "data": [
         "data/res.country.state.csv",
         "data/pms.ine.tourism.type.category.csv",
@@ -47,6 +40,7 @@
         "views/pms_checkin_partner_views.xml",
         "views/pms_reservation_views.xml",
         "views/pms_tourism_classification_views.xml",
+        "views/traveller_report_template.xml",
         "wizards/traveller_report.xml",
         "wizards/wizard_ine.xml",
         "reports/invoice.xml",

@@ -16,13 +16,9 @@
                             <field
                                 name="start_date"
                                 widget="daterange"
-                                options="{'related_end_date': 'end_date'}"
+                                options="{'end_date_field': 'end_date', 'always_range': '1'}"
                             />
-                            <field
-                                name="end_date"
-                                widget="daterange"
-                                options="{'related_start_date': 'start_date'}"
-                            />
+                            <field name="end_date" invisible="1" />
                         </group>
                     </div>
                 </div>
@@ -34,7 +30,7 @@
                                 name="txt_binary"
                                 filename="txt_filename"
                                 readonly="1"
-                                attrs="{'invisible': [('txt_filename','=', False)]}"
+                                invisible="not txt_filename"
                             />
                         </group>
                     </div>
@@ -42,12 +38,12 @@
                         <group>
                             <field
                                 name="adr"
-                                attrs="{'invisible': [('txt_filename','=', False)]}"
+                                invisible="not txt_filename"
                                 readonly="1"
                             />
                             <field
                                 name="revpar"
-                                attrs="{'invisible': [('txt_filename','=', False)]}"
+                                invisible="not txt_filename"
                                 readonly="1"
                             />
                         </group>
@@ -64,10 +60,7 @@
                         />
                     </div>
 
-                    <div
-                        class="col-6"
-                        attrs="{'invisible': [('txt_filename','=', False)]}"
-                    >
+                    <div class="col-6" invisible="not txt_filename">
                         <b>
                             <a
                                 href="https://arce.ine.es/ARCE/jsp/encuestaXml.jsp"

@@ -10,9 +10,9 @@ import zipfile
 import requests
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.modules.module import get_module_resource
+from odoo.tools import file_path
 
 _logger = logging.getLogger(__name__)
 
@@ -57,7 +57,9 @@ def _string_to_zip_to_base64(string_data):
 
 def _ses_xml_payment_elements(contrato, reservation):
     pago = ET.SubElement(contrato, "pago")
-    payments = reservation.folio_id.payment_ids.filtered(lambda x: x.state == "posted")
+    payments = reservation.folio_id.payment_ids.filtered(
+        lambda x: x.state in ("in_process", "paid")
+    )
     tipo_pago = "DESTI"
     if payments:
         payment = payments[0]
@@ -117,7 +119,7 @@ def _ses_xml_person_names_elements(persona, reservation, checkin_partner):
             persona,
             "nombre",
             ses_firstname,
-            _("The reservation does not have a name."),
+            reservation.env._("The reservation does not have a name."),
         )
 
         if reservation.partner_id.lastname:
@@ -143,13 +145,13 @@ def _ses_xml_person_names_elements(persona, reservation, checkin_partner):
             persona,
             "nombre",
             clean_string_only_letters(checkin_partner.firstname)[:50],
-            _("The guest does not have a name."),
+            checkin_partner.env._("The guest does not have a name."),
         )
         _ses_xml_text_element_and_validate(
             persona,
             "apellido1",
             clean_string_only_letters(checkin_partner.lastname)[:50],
-            _("The guest does not have a lastname."),
+            checkin_partner.env._("The guest does not have a lastname."),
         )
 
         if checkin_partner.document_type.code == CODE_DNI:
@@ -157,7 +159,7 @@ def _ses_xml_person_names_elements(persona, reservation, checkin_partner):
                 persona,
                 "apellido2",
                 clean_string_only_letters(checkin_partner.partner_id.lastname2)[:50],
-                _("The guest does not have a second lastname."),
+                checkin_partner.env._("The guest does not have a second lastname."),
             )
 
 
@@ -172,13 +174,15 @@ def _ses_xml_person_personal_info_elements(persona, checkin_partner):
         document_type = _ses_xml_map_document_type(checkin_partner.document_type.code)
         ET.SubElement(persona, "tipoDocumento").text = document_type
     else:
-        raise ValidationError(_("The guest does not have a document type."))
+        raise ValidationError(
+            checkin_partner.env._("The guest does not have a document type.")
+        )
 
     _ses_xml_text_element_and_validate(
         persona,
         "numeroDocumento",
         checkin_partner.document_number,
-        _("The guest does not have a document number."),
+        checkin_partner.env._("The guest does not have a document number."),
     )
 
     if checkin_partner.document_type.code in [CODE_DNI, CODE_NIE]:
@@ -186,21 +190,19 @@ def _ses_xml_person_personal_info_elements(persona, checkin_partner):
             persona,
             "soporteDocumento",
             checkin_partner.support_number,
-            _("The guest does not have a support number."),
+            checkin_partner.env._("The guest does not have a support number."),
         )
     _ses_xml_text_element_and_validate(
         persona,
         "fechaNacimiento",
         str(checkin_partner.birthdate_date)[:10],
-        _("The guest does not have a birthdate."),
+        checkin_partner.env._("The guest does not have a birthdate."),
     )
 
 
 def _ses_xml_municipality_code(residence_zip, pms_property):
     with open(
-        get_module_resource(
-            "pms_l10n_es", "static/src/", "pms.ine.zip.municipality.ine.relation.csv"
-        ),
+        file_path("pms_l10n_es/static/src/pms.ine.zip.municipality.ine.relation.csv"),
         newline="",
     ) as f:
         lector = csv.reader(f)
@@ -212,7 +214,9 @@ def _ses_xml_municipality_code(residence_zip, pms_property):
         property_zip = pms_property.zip
         if property_zip:
             return property_zip[:5]
-    raise ValidationError(_("The guest does not have a valid zip code."))
+    raise ValidationError(
+        pms_property.env._("The guest does not have a valid zip code.")
+    )
 
 
 def _ses_xml_person_address_elements(persona, checkin_partner):
@@ -221,7 +225,7 @@ def _ses_xml_person_address_elements(persona, checkin_partner):
         direccion,
         "direccion",
         checkin_partner.street,
-        _("The guest does not have a street."),
+        checkin_partner.env._("The guest does not have a street."),
     )
 
     if checkin_partner.country_id.code == CODE_SPAIN:
@@ -236,20 +240,20 @@ def _ses_xml_person_address_elements(persona, checkin_partner):
             direccion,
             "nombreMunicipio",
             checkin_partner.city,
-            _("The guest does not have a city."),
+            checkin_partner.env._("The guest does not have a city."),
         )
 
     _ses_xml_text_element_and_validate(
         direccion,
         "codigoPostal",
         checkin_partner.zip,
-        _("The guest does not have a zip code."),
+        checkin_partner.env._("The guest does not have a zip code."),
     )
     _ses_xml_text_element_and_validate(
         direccion,
         "pais",
         checkin_partner.country_id.code_alpha3,
-        _("The guest does not have a country."),
+        checkin_partner.env._("The guest does not have a country."),
     )
 
 
@@ -287,7 +291,7 @@ def _ses_xml_person_contact_elements(persona, reservation, checkin_partner=False
             break
     else:
         raise ValidationError(
-            _(
+            reservation.env._(
                 "The guest/reservation partner and property does not "
                 "have a contact method (mail or phone)"
             )
@@ -419,7 +423,6 @@ class TravellerReport(models.TransientModel):
     )
     room_id = fields.Many2one(
         comodel_name="pms.room",
-        string="Room",
         domain="""
             [
                 ('pms_property_id', '=', pms_property_id),
@@ -476,7 +479,9 @@ class TravellerReport(models.TransientModel):
                 or not pms_property.institution_password
             ):
                 raise ValidationError(
-                    _("The guest information sending settings is not property set up.")
+                    self.env._(
+                        "The guest information sending settings is not property set up."
+                    )
                 )
         else:
             if (
@@ -485,7 +490,9 @@ class TravellerReport(models.TransientModel):
                 or not room.institution_password
             ):
                 raise ValidationError(
-                    _("The guest information sending settings is not property set up.")
+                    self.env._(
+                        "The guest information sending settings is not property set up."
+                    )
                 )
 
         content = False
@@ -532,10 +539,10 @@ class TravellerReport(models.TransientModel):
             self.txt_message = content
 
         return {
-            "name": _(
-                "Travellers Report"
+            "name": (
+                self.env._("Travellers Report")
                 if self.report_type == "travellers" or not self.is_ses
-                else "Reservations Report"
+                else self.env._("Reservations Report")
             ),
             "res_id": self.id,
             "res_model": "traveller.report.wizard",
@@ -578,7 +585,7 @@ class TravellerReport(models.TransientModel):
             )
         if not institution_property_id:
             raise ValidationError(
-                _("The property does not have an institution property id.")
+                self.env._("The property does not have an institution property id.")
             )
 
         # SOLICITUD > COMUNICACION
@@ -605,7 +612,9 @@ class TravellerReport(models.TransientModel):
 
     def generate_xml_reservations(self, reservation_ids):
         if not reservation_ids:
-            raise ValidationError(_("Theres's no reservation to generate the XML"))
+            raise ValidationError(
+                self.env._("Theres's no reservation to generate the XML")
+            )
 
         # SOLICITUD
         solicitud = ET.Element("solicitud")
@@ -649,7 +658,9 @@ class TravellerReport(models.TransientModel):
         self, reservation_ids, ignore_some_not_onboard=False
     ):
         if not reservation_ids:
-            raise ValidationError(_("Theres's no reservation to generate the XML"))
+            raise ValidationError(
+                self.env._("Theres's no reservation to generate the XML")
+            )
         elif (
             len(
                 self.env["pms.reservation"]
@@ -658,7 +669,9 @@ class TravellerReport(models.TransientModel):
             )
             > 1
         ):
-            raise ValidationError(_("The reservations must be from the same property."))
+            raise ValidationError(
+                self.env._("The reservations must be from the same property.")
+            )
         elif all(
             state not in ["onboard", "done"]
             for state in self.env["pms.reservation"]
@@ -666,7 +679,7 @@ class TravellerReport(models.TransientModel):
             .mapped("checkin_partner_ids")
             .mapped("state")
         ):
-            raise ValidationError(_("There are no guests onboard."))
+            raise ValidationError(self.env._("There are no guests onboard."))
         elif not ignore_some_not_onboard and any(
             state not in ["onboard", "done"]
             for state in self.env["pms.reservation"]
@@ -674,7 +687,7 @@ class TravellerReport(models.TransientModel):
             .mapped("checkin_partner_ids")
             .mapped("state")
         ):
-            raise ValidationError(_("There are some guests not onboard."))
+            raise ValidationError(self.env._("There are some guests not onboard."))
         else:
             reservations = self.env["pms.reservation"].browse(reservation_ids)
             independent_accounts = reservations.filtered(
@@ -686,7 +699,7 @@ class TravellerReport(models.TransientModel):
                 )
                 if len(institution_property_ids) != 1:
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "All reservation rooms must have the same "
                             "institution property id."
                         )
@@ -697,7 +710,9 @@ class TravellerReport(models.TransientModel):
                 institution_property_id = pms_property.institution_property_id
                 if not institution_property_id:
                     raise ValidationError(
-                        _("The property does not have an institution property id.")
+                        self.env._(
+                            "The property does not have an institution property id."
+                        )
                     )
             # SOLICITUD
             solicitud = ET.Element("solicitud")
@@ -798,7 +813,7 @@ class TravellerReport(models.TransientModel):
                     ses_url,
                     headers=_get_auth_headers(communication),
                     data=payload,
-                    verify=get_module_resource("pms_l10n_es", "static", "cert.pem"),
+                    verify=file_path("pms_l10n_es/static/cert.pem"),
                     timeout=20,
                 )
                 soap_response.raise_for_status()
@@ -851,7 +866,7 @@ class TravellerReport(models.TransientModel):
                     communication.send_attempt_count += 1
                     # add a note to the reservation
                     communication.reservation_id.sudo().message_post(
-                        body=_(
+                        body=self.env._(
                             "There was't enough guests in the reservation when data "
                             "was sent to SES. Sent to SES with onboard guests"
                         )
@@ -876,7 +891,7 @@ class TravellerReport(models.TransientModel):
                         ses_url,
                         headers=_get_auth_headers(communication),
                         data=payload,
-                        verify=get_module_resource("pms_l10n_es", "static", "cert.pem"),
+                        verify=file_path("pms_l10n_es/static/cert.pem"),
                         timeout=20,
                     )
                     soap_response.raise_for_status()
@@ -939,7 +954,7 @@ class TravellerReport(models.TransientModel):
                     ses_url,
                     headers=_get_auth_headers(communication),
                     data=payload,
-                    verify=get_module_resource("pms_l10n_es", "static", "cert.pem"),
+                    verify=file_path("pms_l10n_es/static/cert.pem"),
                     timeout=20,
                 )
                 soap_response.raise_for_status()

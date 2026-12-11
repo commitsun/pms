@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="traveller_report" inherit_id="pms.traveller_report">
+        <xpath expr="(//div[hasclass('property')])[1]" position="inside">
+            Categoría: <span t-field="docs.pms_property_id.ine_category_id" />
+        </xpath>
+        <xpath expr="(//div[hasclass('property')])[2]" position="inside">
+            Categoría: <span t-field="docs.pms_property_id.ine_category_id" />
+        </xpath>
+    </template>
+</odoo>

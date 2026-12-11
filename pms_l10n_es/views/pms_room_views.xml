@@ -12,7 +12,7 @@
             <xpath expr="//notebook" position="inside">
                 <page
                     string="Travel record institution"
-                    attrs="{'invisible': [('institution_independent_account', '=', False)]}"
+                    invisible="not institution_independent_account"
                 >
                     <group>
                         <field name="institution" />
@@ -32,7 +32,7 @@
         <field name="model">pms.room</field>
         <field name="inherit_id" ref="pms.pms_room_view_tree" />
         <field name="arch" type="xml">
-            <xpath expr="//tree" position="inside">
+            <xpath expr="//list" position="inside">
                 <field name="in_ine" />
             </xpath>
         </field>

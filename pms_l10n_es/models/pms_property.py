@@ -50,6 +50,5 @@ class PmsProperty(models.Model):
     )
     spanish_tourism_classification_id = fields.Many2one(
         comodel_name="pms.tourism.classification",
-        string="Spanish Tourism Classification",
         help="Spanish tourism classification.",
     )

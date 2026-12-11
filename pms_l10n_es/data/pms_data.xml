@@ -6,7 +6,7 @@
         <field name="priority">30</field>
         <field name="country_ids" eval="[(6, 0, [ref('base.es')])]" />
         <field name="validation_code">
-failed = not id_number.partner_id.simple_vat_check(id_number.country_id.code, id_number.name)
+failed = not id_number.partner_id._check_vat_number(id_number.country_id.code, id_number.name)
             </field>
     </record>
 

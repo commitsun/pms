@@ -1120,3 +1120,9 @@ class TestWizardINE(TestPms):
             {tag: prices.find(tag).text for tag in expected},
             expected,
         )
+
+    def test_nif_cif_without_country_prefix(self):
+        """The country prefix of the company VAT is left out"""
+        wizard = self.env["pms.ine.wizard"]
+        self.assertEqual(wizard.ine_get_nif_cif("ES12345678Z"), "12345678Z")
+        self.assertEqual(wizard.ine_get_nif_cif("12345678Z"), "12345678Z")
