@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -75,13 +75,11 @@ class PmsFolio(models.Model):
             )
             if guests_of_age:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "%(guests)s is of age, so the unaccompanied minors "
                         "declaration of folio %(folio)s does not hold. Uncheck "
-                        "the declaration or review the birthdates."
+                        "the declaration or review the birthdates.",
+                        guests=", ".join(guests_of_age.mapped("name")),
+                        folio=record.name,
                     )
-                    % {
-                        "guests": ", ".join(guests_of_age.mapped("name")),
-                        "folio": record.name,
-                    }
                 )

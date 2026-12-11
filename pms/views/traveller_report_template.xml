@@ -18,30 +18,27 @@
                     </p>
                     <div class="property amount">
                         <strong>
-                        <span t-field="docs.pms_property_id.name" />
-                    </strong>
+                            <span t-field="docs.pms_property_id.name" />
+                        </strong>
                         <br />
                         <strong> CIF: <span
-                        t-field="docs.pms_property_id.company_id.vat"
-                    />
+                            t-field="docs.pms_property_id.company_id.vat"
+                        />
                         </strong>
                         <br />
                         <span t-field="docs.pms_property_id.company_id.name" />
                         <br />
                         <strong>
-                        <span t-field="docs.pms_property_id.street" />
-                        <span t-field="docs.pms_property_id.street2" />
-                    </strong>
+                            <span t-field="docs.pms_property_id.street" />
+                            <span t-field="docs.pms_property_id.street2" />
+                        </strong>
                         <br />
                         <strong>
-                        <span t-field="docs.pms_property_id.zip" />
-                        <span t-field="docs.pms_property_id.city" />
-                    </strong>
+                            <span t-field="docs.pms_property_id.zip" />
+                            <span t-field="docs.pms_property_id.city" />
+                        </strong>
                         <b />
                         <br />
-                        Categoría: <span
-                        t-field="docs.pms_property_id.ine_category_id"
-                    />
                     </div>
                     <p class="title2">TRAVELER'S DOCUMENT</p>
                 </div>
@@ -178,30 +175,27 @@
                     </p>
                     <div class="property amount">
                         <strong>
-                        <span t-field="docs.pms_property_id.name" />
-                    </strong>
+                            <span t-field="docs.pms_property_id.name" />
+                        </strong>
                         <br />
                         <strong> CIF: <span
-                        t-field="docs.pms_property_id.company_id.vat"
-                    />
+                            t-field="docs.pms_property_id.company_id.vat"
+                        />
                         </strong>
                         <br />
                         <span t-field="docs.pms_property_id.company_id.name" />
                         <br />
                         <strong>
-                        <span t-field="docs.pms_property_id.street" />
-                        <span t-field="docs.pms_property_id.street2" />
-                    </strong>
+                            <span t-field="docs.pms_property_id.street" />
+                            <span t-field="docs.pms_property_id.street2" />
+                        </strong>
                         <br />
                         <strong>
-                        <span t-field="docs.pms_property_id.zip" />
-                        <span t-field="docs.pms_property_id.city" />
-                    </strong>
+                            <span t-field="docs.pms_property_id.zip" />
+                            <span t-field="docs.pms_property_id.city" />
+                        </strong>
                         <b />
                         <br />
-                        Categoría: <span
-                        t-field="docs.pms_property_id.ine_category_id"
-                    />
                     </div>
                     <p class="title2">TRAVELER'S DOCUMENT</p>
                 </div>

@@ -101,8 +101,8 @@ class TestPmsSesCommunication(TestPms):
             {
                 "pms_property_id": self.pms_property1.id,
                 "room_type_id": self.room_type.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=1),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today() + datetime.timedelta(days=1),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "adults": 2,
                 "children": 0,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
@@ -129,8 +129,8 @@ class TestPmsSesCommunication(TestPms):
             {
                 "pms_property_id": self.pms_property1.id,
                 "room_type_id": self.room_type.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=1),
-                "checkout": fields.date.today() + datetime.timedelta(days=2),
+                "checkin": fields.Date.today() + datetime.timedelta(days=1),
+                "checkout": fields.Date.today() + datetime.timedelta(days=2),
                 "adults": 2,
                 "children": 0,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
@@ -172,18 +172,18 @@ class TestPmsSesCommunication(TestPms):
                 "adults": 1,
             },
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=10),
+                "checkin": fields.Date.today() + datetime.timedelta(days=10),
             },
             {
-                "checkout": fields.date.today() + datetime.timedelta(days=12),
+                "checkout": fields.Date.today() + datetime.timedelta(days=12),
             },
         ]
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
                 "room_type_id": self.room_type.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=1),
-                "checkout": fields.date.today() + datetime.timedelta(days=13),
+                "checkin": fields.Date.today() + datetime.timedelta(days=1),
+                "checkout": fields.Date.today() + datetime.timedelta(days=13),
                 "adults": 2,
                 "children": 0,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,
@@ -218,18 +218,18 @@ class TestPmsSesCommunication(TestPms):
                 "adults": 1,
             },
             {
-                "checkin": fields.date.today() + datetime.timedelta(days=10),
+                "checkin": fields.Date.today() + datetime.timedelta(days=10),
             },
             {
-                "checkout": fields.date.today() + datetime.timedelta(days=12),
+                "checkout": fields.Date.today() + datetime.timedelta(days=12),
             },
         ]
         reservation = self.env["pms.reservation"].create(
             {
                 "pms_property_id": self.pms_property1.id,
                 "room_type_id": self.room_type.id,
-                "checkin": fields.date.today() + datetime.timedelta(days=1),
-                "checkout": fields.date.today() + datetime.timedelta(days=13),
+                "checkin": fields.Date.today() + datetime.timedelta(days=1),
+                "checkout": fields.Date.today() + datetime.timedelta(days=13),
                 "adults": 2,
                 "children": 0,
                 "sale_channel_origin_id": self.sale_channel_direct1.id,

@@ -4,7 +4,7 @@ import datetime
 import math
 import xml.etree.ElementTree as ET
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 # TODO: Review code (code iso ?)
@@ -221,42 +221,35 @@ class WizardIne(models.TransientModel):
         }
         """
 
-        def ine_add_arrivals_departures_pernoctations(
-            date, type_of_entry, read_group_result
-        ):
+        def ine_add_arrivals_departures_pernoctations(date, type_of_entry, guests):
             """
             date = date to add the entry to dic
             type_of_entry =  'arrivals' | 'departures' | 'pernoctations'
-            read_group_result = result of read_group by type_of_entry
+            guests = checkin partners of type_of_entry on date
             """
-
-            for entry in read_group_result:
-                if not entry["country_id"]:
+            guests_domain = [("id", "in", guests.ids)]
+            for country, num in self.env["pms.checkin.partner"]._read_group(
+                guests_domain, ["country_id"], ["__count"], order="country_id"
+            ):
+                country_domain = guests_domain + [("country_id", "=", country.id)]
+                if not country:
                     guests_with_no_residence_country = self.env[
                         "pms.checkin.partner"
-                    ].search(entry["__domain"])
+                    ].search(country_domain)
                     guests_with_no_residence_country = (
                         str(guests_with_no_residence_country.mapped("name"))
                         .replace("[", "")
                         .replace("]", "")
                     )
                     raise ValidationError(
-                        _(
+                        self.env._(
                             "The following guests have no residence country set :%s.",
                             guests_with_no_residence_country,
                         )
                     )
-                # get residence_country_id from group set read_group results
-                residence_country_id_code = (
-                    self.env["res.country"]
-                    .search([("id", "=", entry["country_id"][0])])
-                    .code
-                )
+                residence_country_id_code = country.code
                 # all countries except Spain
                 if residence_country_id_code != CODE_SPAIN:
-                    # get count of each result
-                    num = entry["__count"]
-
                     # update/create dicts for countries & dates and set num. arrivals
                     if not countries.get(residence_country_id_code):
                         countries[residence_country_id_code] = dict()
@@ -265,43 +258,37 @@ class WizardIne(models.TransientModel):
                     countries[residence_country_id_code][date][type_of_entry] = num
                 else:
                     # arrivals grouped by state_id (Spain "provincias")
-                    read_by_arrivals_spain = self.env["pms.checkin.partner"].read_group(
-                        entry["__domain"],
-                        ["state_id"],
-                        ["state_id"],
-                        lazy=False,
-                    )
+                    read_by_arrivals_spain = self.env[
+                        "pms.checkin.partner"
+                    ]._read_group(country_domain, ["state_id"], ["__count"])
                     # iterate read_group results from Spain
-                    for entry_from_spain in read_by_arrivals_spain:
-                        if not entry_from_spain["state_id"]:
+                    for residence_state_id, num_spain in read_by_arrivals_spain:
+                        if not residence_state_id:
                             spanish_guests_with_no_state = self.env[
                                 "pms.checkin.partner"
-                            ].search(entry_from_spain["__domain"])
+                            ].search(country_domain + [("state_id", "=", False)])
                             spanish_guests_with_no_state = (
                                 str(spanish_guests_with_no_state.mapped("name"))
                                 .replace("[", "")
                                 .replace("]", "")
                             )
                             raise ValidationError(
-                                _(
+                                self.env._(
                                     "The following spanish guests have no "
                                     "state set :%s.",
                                     spanish_guests_with_no_state,
                                 )
                             )
-                        residence_state_id = self.env["res.country.state"].browse(
-                            entry_from_spain["state_id"][0]
-                        )  # .ine_code
                         ine_code = residence_state_id.ine_code
 
                         if not ine_code:
                             raise ValidationError(
-                                _(
-                                    "{state_name} does not have the INE Code configured"
-                                ).format(state_name=residence_state_id.name)
+                                self.env._(
+                                    "%(state_name)s does not have the INE Code "
+                                    "configured",
+                                    state_name=residence_state_id.name,
+                                )
                             )
-                        # get count of each result
-                        num_spain = entry_from_spain["__count"]
 
                         # update/create dicts for states & dates and set num. arrivals
                         if not countries.get(CODE_SPAIN):
@@ -343,48 +330,18 @@ class WizardIne(models.TransientModel):
                 lambda x, p_date=p_date: x.reservation_id.checkin == p_date
             )
 
-            # arrivals grouped by country_id
-            read_by_arrivals = self.env["pms.checkin.partner"].read_group(
-                [("id", "in", arrivals.ids)],
-                ["country_id"],
-                ["country_id"],
-                orderby="country_id",
-                lazy=False,
-            )
-
             # departures
             departures = hosts.filtered(
                 lambda x, p_date=p_date: x.reservation_id.checkout == p_date
             )
 
-            # departures grouped by country_id
-            read_by_departures = self.env["pms.checkin.partner"].read_group(
-                [("id", "in", departures.ids)],
-                ["country_id"],
-                ["country_id"],
-                orderby="country_id",
-                lazy=False,
-            )
-
             # pernoctations
             pernoctations = hosts - departures
 
-            # pernoctations grouped by country_id
-            read_by_pernoctations = self.env["pms.checkin.partner"].read_group(
-                [("id", "in", pernoctations.ids)],
-                ["country_id"],
-                ["country_id"],
-                orderby="country_id",
-                lazy=False,
-            )
+            ine_add_arrivals_departures_pernoctations(p_date, "arrivals", arrivals)
+            ine_add_arrivals_departures_pernoctations(p_date, "departures", departures)
             ine_add_arrivals_departures_pernoctations(
-                p_date, "arrivals", read_by_arrivals
-            )
-            ine_add_arrivals_departures_pernoctations(
-                p_date, "departures", read_by_departures
-            )
-            ine_add_arrivals_departures_pernoctations(
-                p_date, "pernoctations", read_by_pernoctations
+                p_date, "pernoctations", pernoctations
             )
 
         return countries
@@ -448,48 +405,53 @@ class WizardIne(models.TransientModel):
 
     @api.model
     def ine_get_nif_cif(self, cif_nif):
-        country_codes = self.env["res.country"].search([]).mapped("code")
-        if cif_nif[:2] in country_codes:
+        if self.env["res.country"].search_count([("code", "=", cif_nif[:2])], limit=1):
             return cif_nif[2:].strip()
         return cif_nif.strip()
 
     @api.model
     def check_ine_mandatory_fields(self, pms_property_id):
         if not pms_property_id.name:
-            raise ValidationError(_("The property name is not established."))
+            raise ValidationError(self.env._("The property name is not established."))
 
         if not pms_property_id.company_id.vat:
-            raise ValidationError(_("The company VAT is not established."))
+            raise ValidationError(self.env._("The company VAT is not established."))
 
         if not pms_property_id.company_id.name:
-            raise ValidationError(_("The company name is not established."))
+            raise ValidationError(self.env._("The company name is not established."))
 
         if not pms_property_id.name:
-            raise ValidationError(_("The property name is not established."))
+            raise ValidationError(self.env._("The property name is not established."))
 
         if not pms_property_id.ine_tourism_number:
-            raise ValidationError(_("The property tourism number is not established."))
+            raise ValidationError(
+                self.env._("The property tourism number is not established.")
+            )
 
         if not pms_property_id.ine_tourism_number:
-            raise ValidationError(_("The property tourism number is not established."))
+            raise ValidationError(
+                self.env._("The property tourism number is not established.")
+            )
 
         if not pms_property_id.street:
-            raise ValidationError(_("The property street is not established."))
+            raise ValidationError(self.env._("The property street is not established."))
 
         if not pms_property_id.zip:
-            raise ValidationError(_("The property zip is not established."))
+            raise ValidationError(self.env._("The property zip is not established."))
 
         if not pms_property_id.city:
-            raise ValidationError(_("The property city is not established."))
+            raise ValidationError(self.env._("The property city is not established."))
 
         if not pms_property_id.partner_id.state_id:
-            raise ValidationError(_("The property state is not established."))
+            raise ValidationError(self.env._("The property state is not established."))
 
         if not pms_property_id.phone:
-            raise ValidationError(_("The property phone is not established."))
+            raise ValidationError(self.env._("The property phone is not established."))
 
         if not pms_property_id.ine_category_id:
-            raise ValidationError(_("The property category is not established."))
+            raise ValidationError(
+                self.env._("The property category is not established.")
+            )
 
     def ine_generate_xml(self):
         self.check_ine_mandatory_fields(self.pms_property_id)
@@ -507,13 +469,12 @@ class WizardIne(models.TransientModel):
 
         if number_of_rooms > self.pms_property_id.ine_seats:
             raise ValidationError(
-                _(
-                    "The number of seats, excluding extra beds ({num_rooms})"
-                    + " exceeds the number of seats "
-                    "established in the property ({ine_seats})"
-                ).format(
-                    num_rooms=str(number_of_rooms),
-                    ine_seats=str(self.pms_property_id.ine_seats),
+                self.env._(
+                    "The number of seats, excluding extra beds (%(num_rooms)s) "
+                    "exceeds the number of seats established in the property "
+                    "(%(ine_seats)s)",
+                    num_rooms=number_of_rooms,
+                    ine_seats=self.pms_property_id.ine_seats,
                 )
             )
 

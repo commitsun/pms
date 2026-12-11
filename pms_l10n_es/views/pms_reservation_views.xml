@@ -9,11 +9,10 @@
                 <page
                     string="SES Communications"
                     name="property_general"
-                    attrs="{'invisible': [('is_ses','!=',True),'|',('is_ses','=',True),('ses_communication_ids','!=',False)]}"
+                    invisible="not is_ses and ses_communication_ids"
                 >
-                    <field name="is_ses" invisible="1" />
                     <field name="ses_communication_ids">
-                        <tree>
+                        <list>
                             <field name="reservation_id" />
                             <field name="communication_id" />
                             <field name="operation" />
@@ -25,7 +24,7 @@
                             <field name="state" />
                             <field name="sending_result" />
                             <field name="processing_result" />
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>
@@ -33,11 +32,10 @@
                 expr="//page[@name='persons']/field[@name='checkin_partner_ids']"
                 position="before"
             >
-                <field name="ses_all_guests_minors" invisible="1" />
                 <!-- Kept visible while declared, so it can always be unchecked
                      even after a guest of age joins the reservation. -->
                 <group
-                    attrs="{'invisible': [('ses_all_guests_minors','=',False),('ses_unaccompanied_minors','=',False)]}"
+                    invisible="not ses_all_guests_minors and not ses_unaccompanied_minors"
                 >
                     <field name="ses_unaccompanied_minors" />
                     <field

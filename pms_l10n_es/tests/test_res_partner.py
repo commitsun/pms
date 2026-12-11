@@ -1,3 +1,5 @@
+from odoo.exceptions import ValidationError
+
 from .common import TestPms
 
 
@@ -105,3 +107,21 @@ class TestResPartner(TestPms):
             "The ine code for Spanish partners must match the ine"
             " code of the state to which they belong",
         )
+
+    def test_nie_validation(self):
+        """The NIE number is validated with the document country"""
+        nie = self.env.ref("pms_l10n_es.document_type_spanish_residence")
+        partner = self.env["res.partner"].create({"name": "Guest"})
+        id_number_vals = {
+            "partner_id": partner.id,
+            "category_id": nie.id,
+            "country_id": self.env.ref("base.es").id,
+        }
+        with self.assertRaises(ValidationError):
+            self.env["res.partner.id_number"].create(
+                dict(id_number_vals, name="X1234567A")
+            )
+        id_number = self.env["res.partner.id_number"].create(
+            dict(id_number_vals, name="X1234567L")
+        )
+        self.assertEqual(partner.id_numbers, id_number)

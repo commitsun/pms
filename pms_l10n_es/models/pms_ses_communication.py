@@ -8,7 +8,6 @@ class PmsSesCommunication(models.Model):
     _order = "create_date desc"
 
     reservation_id = fields.Many2one(
-        string="Reservation",
         help="Reservation related to this communication",
         index=True,
         required=True,
