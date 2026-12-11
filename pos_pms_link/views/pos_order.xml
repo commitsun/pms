@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="point_of_sale.view_pos_pos_form" />
         <field name="arch" type="xml">
             <xpath
-                expr="//page[@name='products']//field[@name='price_subtotal_incl']"
+                expr="//page[@name='products']//list/field[@name='price_subtotal_incl']"
                 position="after"
             >
                 <field name="pms_service_line_id" />

@@ -11,7 +11,9 @@ class ResConfigSettings(models.TransientModel):
         related="pos_config_id.pay_on_reservation_method_id", readonly=False
     )
     pos_reservation_allowed_propertie_ids = fields.Many2many(
-        related="pos_config_id.reservation_allowed_propertie_ids", readonly=False
+        related="pos_config_id.reservation_allowed_propertie_ids",
+        readonly=False,
+        groups="pms.group_pms_user",
     )
     pos_close_session_allowed = fields.Boolean(
         related="pos_config_id.close_session_allowed", readonly=False

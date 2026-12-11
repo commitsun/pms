@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+
+    <t
+        t-name="pos_pms_link.ControlButtons"
+        t-inherit="point_of_sale.ControlButtons"
+        t-inherit-mode="extension"
+    >
+        <xpath
+            expr="//t[@t-if='props.showRemainingButtons']/div/button[hasclass('o_pricelist_button')]"
+            position="before"
+        >
+            <button
+                t-if="pos.config.pay_on_reservation"
+                class="o_pms_reservation_button"
+                t-att-class="buttonClass"
+                t-on-click="() => this.onClickPmsReservation()"
+            >
+                <i class="fa fa-sort me-1" role="img" aria-label="Reservation" />
+                Reservation #
+            </button>
+        </xpath>
+    </t>
+
+</templates>
