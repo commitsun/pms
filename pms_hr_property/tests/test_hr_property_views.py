@@ -15,3 +15,11 @@ class TestHrPropertyViews(BaseCommon):
                 "//*[contains(@t-if, 'work_phone')]//field[@name='property_ids']"
             )
         )
+
+    def test_employees_tab_of_property_has_title(self):
+        view = self.env.ref("pms.pms_property_views_form")
+        arch = etree.fromstring(
+            self.env["pms.property"].get_view(view.id, "form")["arch"]
+        )
+        page = arch.xpath("//page[@name='staff_property']")[0]
+        self.assertEqual(page.get("string"), "Employees")
