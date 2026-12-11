@@ -43,9 +43,8 @@ const PosPmsLinkCashMoveButton = (CashMoveButton) =>
                         }),
                     }
                 );
-                const printResult = await this.env.proxy.printer.print_receipt(
-                    renderedReceipt
-                );
+                const printResult =
+                    await this.env.proxy.printer.print_receipt(renderedReceipt);
                 if (!printResult.successful) {
                     this.showPopup("ErrorPopup", {
                         title: printResult.message.title,

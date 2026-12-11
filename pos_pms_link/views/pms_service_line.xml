@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <record id="pms_service_line_view_tree" model="ir.ui.view">
         <field name="name">inherit.pms.service.line.view.tree</field>
         <field name="model">pms.service.line</field>
@@ -11,5 +10,4 @@
             </xpath>
         </field>
     </record>
-
 </odoo>

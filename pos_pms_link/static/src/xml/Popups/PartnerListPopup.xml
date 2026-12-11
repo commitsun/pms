@@ -31,27 +31,27 @@
                         <t t-if="!env.isMobile"> Discard</t>
                     </div>
                     <div class="top-right-buttons">
-                    <div
+                        <div
                             t-if="state.detailIsShown &amp;&amp; state.editModeProps.partner.id"
                             class="button more-info"
                         >
-                        <a t-att-href="partnerLink" target="_blank"> More info</a>
-                    </div>
-                    <div
+                            <a t-att-href="partnerLink" target="_blank"> More info</a>
+                        </div>
+                        <div
                             class="search-bar-container sb-partner"
                             t-if="!state.detailIsShown"
                         >
-                        <div class="pos-search-bar">
-                            <i class="fa fa-search" t-on-click="_onPressEnterKey" />
-                            <input
+                            <div class="pos-search-bar">
+                                <i class="fa fa-search" t-on-click="_onPressEnterKey" />
+                                <input
                                     t-ref="search-word-input-partner"
                                     placeholder="Search Customers..."
                                     size="1"
                                     t-on-keyup="updatePartnerList"
                                 />
-                            <i class="fa fa-times" t-on-click="_clearSearch" />
+                                <i class="fa fa-times" t-on-click="_clearSearch" />
+                            </div>
                         </div>
-                    </div>
                     </div>
                 </div>
                 <section class="full-content">
