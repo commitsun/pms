@@ -9,9 +9,9 @@
                 t-if="not o.partner_id.vat and o.partner_id.aeat_identification_type"
                 class="mt16"
             >
-                <t><span t-field="o.partner_id.aeat_identification_type" /></t>: <span
-                    t-field="o.partner_id.aeat_identification"
-                />
+                <t>
+                <span t-field="o.partner_id.aeat_identification_type" />
+            </t>: <span t-field="o.partner_id.aeat_identification" />
             </div>
         </xpath>
 
@@ -23,9 +23,9 @@
                 t-if="not o.partner_id.vat and o.partner_id.aeat_identification_type"
                 class="mt16"
             >
-                <t><span t-field="o.partner_id.aeat_identification_type" /></t>: <span
-                    t-field="o.partner_id.aeat_identification"
-                />
+                <t>
+                <span t-field="o.partner_id.aeat_identification_type" />
+            </t>: <span t-field="o.partner_id.aeat_identification" />
             </div>
         </xpath>
 
@@ -34,9 +34,9 @@
                 t-if="not o.partner_id.vat and o.partner_id.aeat_identification_type"
                 class="mt16"
             >
-                <t><span t-field="o.partner_id.aeat_identification_type" /></t>: <span
-                    t-field="o.partner_id.aeat_identification"
-                />
+                <t>
+                <span t-field="o.partner_id.aeat_identification_type" />
+            </t>: <span t-field="o.partner_id.aeat_identification" />
             </div>
         </xpath>
     </template>
@@ -53,5 +53,4 @@
             </t>
         </xpath>
     </template>
-
 </odoo>

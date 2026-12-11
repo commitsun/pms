@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-
     <!-- Hotel Settings -->
     <record id="view_property_form_pms_l10n_es" model="ir.ui.view">
         <field name="name">Property Form l10n_es</field>
@@ -33,10 +32,10 @@
                         </group>
                     </div>
                     <div class="col-6 px-0">
-                         <group name="property_data">
+                        <group name="property_data">
                             <field name="institution_user" />
                             <field name="institution_password" password="True" />
-                         </group>
+                        </group>
                     </div>
                 </div>
                 <div class="row">

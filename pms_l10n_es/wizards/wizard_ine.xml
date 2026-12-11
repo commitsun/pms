@@ -7,10 +7,10 @@
             <form>
                 <div class="row">
                     <div class="col-6">
-                       <group>
-                           <field name="pms_property_id" />
-                       </group>
-                   </div>
+                        <group>
+                            <field name="pms_property_id" />
+                        </group>
+                    </div>
                     <div class="col-6">
                         <group>
                             <field
