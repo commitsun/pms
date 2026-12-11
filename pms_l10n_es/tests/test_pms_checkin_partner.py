@@ -167,8 +167,7 @@ class TestPmsCheckinPartnerUnaccompaniedMinors(TestPms):
         self.assertNotIn(
             "ses_related_checkin_partner_id",
             mandatory_fields,
-            "An unaccompanied minor should not require the guest they are "
-            "related to",
+            "An unaccompanied minor should not require the guest they are related to",
         )
 
     def test_unaccompanied_minors_blocked_by_a_guest_of_age_in_another_room(self):

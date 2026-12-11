@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="1">
-
     <record id="document_type_spanish_residence" model="res.partner.id_category">
-            <field name="name">NIE</field>
-            <field name="code">N</field>
-            <field name="priority">30</field>
-            <field name="country_ids" eval="[(6, 0, [ref('base.es')])]" />
-            <field name="validation_code">
+        <field name="name">NIE</field>
+        <field name="code">N</field>
+        <field name="priority">30</field>
+        <field name="country_ids" eval="[(6, 0, [ref('base.es')])]" />
+        <field name="validation_code">
 failed = not id_number.partner_id.simple_vat_check(id_number.country_id.code, id_number.name)
             </field>
-        </record>
+    </record>
 
-        <record id="base.es" model="res.country">
-            <field name="priority">10</field>
-        </record>
+    <record id="base.es" model="res.country">
+        <field name="priority">10</field>
+    </record>
 </odoo>

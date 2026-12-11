@@ -6,8 +6,8 @@
         <field name="inherit_id" ref="pms.pms_room_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='sequence']" position="after">
-                 <field name="in_ine" />
-                 <field name="institution_independent_account" />
+                <field name="in_ine" />
+                <field name="institution_independent_account" />
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page
@@ -37,5 +37,4 @@
             </xpath>
         </field>
     </record>
-
 </odoo>
