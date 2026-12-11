@@ -4,7 +4,7 @@
     <t t-name="ReservationSelectionButton" owl="1">
         <div class="control-button" t-on-click="onClick">
             <i class="fa fa-sort" />
-            <span> </span>
+            <span />
             <span>Reservation #</span>
         </div>
     </t>

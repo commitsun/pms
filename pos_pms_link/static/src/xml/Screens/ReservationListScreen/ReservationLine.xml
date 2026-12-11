@@ -10,7 +10,8 @@
             <td>
                 <t t-esc="props.reservation.name" />
                 <span t-if="highlight">
-                    <br /><button
+                    <br />
+                    <button
                         class="edit-partner-button"
                         t-on-click.stop="() => this.props.onClickEdit(props.reservation)"
                     >VIEW</button>

@@ -9,7 +9,8 @@
     >
         <xpath expr="//div[hasclass('before-footer')]" position="before">
             <t t-if="paid_on_reservation">
-                <br /><br />
+                <br />
+                <br />
                 <div>
                     Signature: <br /><br />
                     <span t-esc="reservation_name" style="font-size: 100%;" /><br />
