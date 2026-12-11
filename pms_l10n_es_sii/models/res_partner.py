@@ -10,5 +10,8 @@ class ResPartner(models.Model):
         various_partner = self.env.ref("pms.various_pms_partner")
         if various_partner.id in self.ids:
             raise ValidationError(
-                self.env._("The partner %s cannot be deleted"), various_partner.name
+                self.env._(
+                    "The partner %(partner)s cannot be deleted",
+                    partner=various_partner.name,
+                )
             )
