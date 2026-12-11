@@ -140,3 +140,29 @@ class TestTravellerReportWizard(TestPms):
             communication.state, "to_process", communication.sending_result
         )
         self.assertEqual(communication.batch_id, "BATCH-1")
+
+    def test_force_send_communication_sends_only_that_communication(self):
+        communication = self.reservation.ses_communication_ids
+        other_reservation = self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "room_type_id": self.room_type.id,
+                "preferred_room_id": self.room.id,
+                "checkin": fields.Date.add(fields.Date.today(), days=1),
+                "checkout": fields.Date.add(fields.Date.today(), days=2),
+                "adults": 1,
+                "sale_channel_origin_id": self.sale_channel_direct1.id,
+                "partner_name": "Other reservation",
+            }
+        )
+        other_communication = other_reservation.ses_communication_ids
+        response = Mock(text=SES_SEND_RESPONSE)
+        with patch(
+            "odoo.addons.pms_l10n_es.wizards.traveller_report.requests.request",
+            return_value=response,
+        ):
+            communication.force_send_communication()
+        self.assertEqual(
+            communication.state, "to_process", communication.sending_result
+        )
+        self.assertEqual(other_communication.state, "to_send")
