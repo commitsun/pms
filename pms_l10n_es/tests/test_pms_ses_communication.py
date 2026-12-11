@@ -1,5 +1,8 @@
+from freezegun import freeze_time
+from lxml import etree
+
 from odoo import fields
-from odoo.tools.safe_eval import datetime
+from odoo.tools.safe_eval import datetime, safe_eval
 
 from .common import TestPms
 
@@ -260,3 +263,53 @@ class TestPmsSesCommunication(TestPms):
                     "Update adults should create 2 "
                     "notifications with operations A and B",
                 )
+
+    @freeze_time("2026-12-16 12:00:00")
+    def test_search_filters_by_creation_date(self):
+        """Today, This Week and This Month start at the beginning of the day,
+        the week and the month"""
+        reservation = self.env["pms.reservation"].create(
+            {
+                "pms_property_id": self.pms_property1.id,
+                "room_type_id": self.room_type.id,
+                "checkin": "2026-12-16",
+                "checkout": "2026-12-17",
+                "adults": 1,
+                "sale_channel_origin_id": self.sale_channel_direct1.id,
+                "partner_name": "Test reservation",
+            }
+        )
+        communications = {}
+        for day in ("2026-12-16", "2026-12-14", "2026-12-05", "2026-11-30"):
+            communication = self.env["pms.ses.communication"].create(
+                {"reservation_id": reservation.id, "operation": "A", "entity": "RH"}
+            )
+            self.env.cr.execute(
+                "UPDATE pms_ses_communication SET create_date = %s WHERE id = %s",
+                (f"{day} 12:00:00", communication.id),
+            )
+            communications[day] = communication
+        self.env["pms.ses.communication"].invalidate_model(["create_date"])
+        search_view = etree.fromstring(
+            self.env.ref("pms_l10n_es.pms_ses_communication_view_search").arch
+        )
+
+        def found(filter_name):
+            domain = safe_eval(
+                search_view.xpath(f"//filter[@name='{filter_name}']")[0].get("domain")
+            )
+            return self.env["pms.ses.communication"].search(
+                domain + [("id", "in", [c.id for c in communications.values()])]
+            )
+
+        self.assertEqual(found("today"), communications["2026-12-16"])
+        self.assertEqual(
+            found("this_week"),
+            communications["2026-12-16"] | communications["2026-12-14"],
+        )
+        self.assertEqual(
+            found("this_month"),
+            communications["2026-12-16"]
+            | communications["2026-12-14"]
+            | communications["2026-12-05"],
+        )

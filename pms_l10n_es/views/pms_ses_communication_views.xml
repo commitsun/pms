@@ -110,17 +110,17 @@
                 <filter
                     string="Today"
                     name="today"
-                    domain="[('create_date', '&gt;=', (context_today() + ' 00:00:00'))]"
+                    domain="[('create_date', '&gt;=', 'today')]"
                 />
                 <filter
                     string="This Week"
                     name="this_week"
-                    domain="[('create_date', '&gt;=', (context_today() + ' 00:00:00'))]"
+                    domain="[('create_date', '&gt;=', 'today =week_start')]"
                 />
                 <filter
                     string="This Month"
                     name="this_month"
-                    domain="[('create_date', '&gt;=', (context_today() + ' 00:00:00'))]"
+                    domain="[('create_date', '&gt;=', 'today =1d')]"
                 />
                 <!-- groups -->
                 <group>
