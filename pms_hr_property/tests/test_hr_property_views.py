@@ -1,0 +1,17 @@
+from lxml import etree
+
+from odoo.addons.base.tests.common import BaseCommon
+
+
+class TestHrPropertyViews(BaseCommon):
+    def test_workplaces_on_employee_card_without_work_phone(self):
+        view = self.env.ref("hr.hr_kanban_view_employees")
+        arch = etree.fromstring(
+            self.env["hr.employee"].get_view(view.id, "kanban")["arch"]
+        )
+        self.assertTrue(arch.xpath("//field[@name='property_ids']"))
+        self.assertFalse(
+            arch.xpath(
+                "//*[contains(@t-if, 'work_phone')]//field[@name='property_ids']"
+            )
+        )

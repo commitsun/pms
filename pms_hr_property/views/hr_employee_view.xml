@@ -35,7 +35,7 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.hr_kanban_view_employees" />
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='work_phone']" position="after">
+            <xpath expr="//div[field[@name='work_phone']]" position="after">
                 <div role="separator" class="dropdown-divider" />
                 <field
                     name="property_ids"
