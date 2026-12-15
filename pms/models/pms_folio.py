@@ -2058,7 +2058,7 @@ class PmsFolio(models.Model):
         if final:
             moves.sudo().filtered(
                 lambda m: m.amount_total < 0
-            ).action_switch_invoice_into_refund_credit_note()
+            ).action_switch_move_type()
         for move in moves:
             move.sudo().message_post_with_source(
                 "mail.message_origin_link",
